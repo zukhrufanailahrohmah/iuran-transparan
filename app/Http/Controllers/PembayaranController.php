@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Http\Requests\StorePembayaranTunaiRequest;
+use App\Http\Requests\StorePembayaranTransferRequest;
 use App\Models\ContributionType;   // sesuaikan
 use App\Models\Payment;
 use App\Models\Resident;     // sesuaikan
