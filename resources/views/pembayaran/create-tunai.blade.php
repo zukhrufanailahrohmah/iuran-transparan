@@ -1,30 +1,19 @@
 <x-app-layout>
     <div class="max-w-xl mx-auto p-6">
-        <h1 class="text-xl font-semibold mb-4">Input Pembayaran Tunai</h1>
+        <h1 class="text-xl font-semibold mb-4">Bayar Iuran (Transfer Manual)</h1>
 
         @if (session('success'))
             <div class="mb-4 p-3 rounded bg-green-100 text-green-800">{{ session('success') }}</div>
         @endif
 
-        <form method="POST" action="{{ route('pembayaran.store-tunai') }}" class="space-y-4">
+        <form method="POST" action="{{ route('pembayaran.store-transfer') }}" enctype="multipart/form-data" class="space-y-4">
             @csrf
-
-            <div>
-                <label for="resident_id" class="block text-sm font-medium">Warga</label>
-                <select id="resident_id" name="resident_id" class="w-full rounded border-gray-300">
-                    <option value="">Pilih warga</option>
-                    @foreach ($residents as $r)
-                        <option value="{{ $r->id }}" @selected(old('resident_id') == $r->id)>{{ $r->nama }}</option>
-                    @endforeach
-                </select>
-                @error('resident_id') <p class="text-sm text-red-600">{{ $message }}</p> @enderror
-            </div>
 
             <div>
                 <label for="contribution_type_id" class="block text-sm font-medium">Jenis iuran</label>
                 <select id="contribution_type_id" name="contribution_type_id" class="w-full rounded border-gray-300">
                     <option value="">Pilih iuran</option>
-                    @foreach ($ContributionType as $j)
+                    @foreach ($jenisIuran as $j)
                         <option value="{{ $j->id }}" @selected(old('contribution_type_id') == $j->id)>{{ $j->nama }}</option>
                     @endforeach
                 </select>
@@ -43,7 +32,13 @@
                 @error('jumlah') <p class="text-sm text-red-600">{{ $message }}</p> @enderror
             </div>
 
-            <button type="submit" class="px-4 py-2 rounded bg-indigo-600 text-white">Simpan</button>
+            <div>
+                <label for="bukti_transfer" class="block text-sm font-medium">Bukti transfer (JPG, PNG, PDF, maks 2 MB)</label>
+                <input id="bukti_transfer" type="file" name="bukti_transfer" class="w-full">
+                @error('bukti_transfer') <p class="text-sm text-red-600">{{ $message }}</p> @enderror
+            </div>
+
+            <button type="submit" class="px-4 py-2 rounded bg-indigo-600 text-white">Kirim Bukti</button>
         </form>
     </div>
 </x-app-layout>

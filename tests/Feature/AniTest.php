@@ -8,6 +8,8 @@ use App\Models\Resident;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
+use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\Storage;
 
 class AniTest extends TestCase
 {
@@ -47,4 +49,22 @@ class AniTest extends TestCase
 
         $this->assertDatabaseCount('payments', 1);
     }
+}
+
+public function test_a2_upload_bukti_format_salah_ditolak(): void
+{
+    Storage::fake('public');
+
+    $user = User::factory()->create(['role' => 'warga']);
+    Resident::factory()->create(['user_id' => $user->id]);
+    $iuran = ContributionType::factory()->create();
+
+    $this->actingAs($user)->post(route('pembayaran.store-transfer'), [
+        'contribution_type_id' => $iuran->id,
+        'periode'              => '2026-10',
+        'jumlah'               => 50000,
+        'bukti_transfer'       => UploadedFile::fake()->create('bukti.exe', 100),
+    ])->assertSessionHasErrors('bukti_transfer');
+
+    $this->assertDatabaseCount('payments', 0);
 }
