@@ -16,7 +16,7 @@ class StorePembayaranTunaiRequest extends FormRequest
     {
         return [
             'resident_id'    => ['required', 'exists:residents,id'],      // sesuaikan
-            'jenis_iuran_id' => ['required', 'exists:jenis_iuran,id'],    // sesuaikan
+            'contribution_type_id' => ['required', 'exists:contribution_types,id'],    // sesuaikan
             'periode'        => ['required', 'regex:/^\d{4}-(0[1-9]|1[0-2])$/'],
             'jumlah'         => ['required', 'integer', 'min:1'],
         ];
@@ -30,7 +30,7 @@ class StorePembayaranTunaiRequest extends FormRequest
             }
 
             $sudahLunas = Payment::where('resident_id', $this->resident_id)
-                ->where('jenis_iuran_id', $this->jenis_iuran_id)
+                ->where('contribution_type_id', $this->contribution_type_id)
                 ->where('periode', $this->periode)
                 ->where('status', 'lunas')
                 ->exists();

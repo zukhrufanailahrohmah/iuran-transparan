@@ -2,7 +2,7 @@
 
 namespace Tests\Feature;
 
-use App\Models\JenisIuran;
+use App\Models\ContributionType;
 use App\Models\Payment;
 use App\Models\Resident;
 use App\Models\User;
@@ -17,11 +17,11 @@ class AniTest extends TestCase
     {
         $admin = User::factory()->create(['role' => 'admin']);
         $resident = Resident::factory()->create();
-        $iuran = JenisIuran::factory()->create();
+        $iuran = ContributionType::factory()->create();
 
         $this->actingAs($admin)->post(route('pembayaran.store-tunai'), [
             'resident_id'    => $resident->id,
-            'jenis_iuran_id' => $iuran->id,
+            'contribution_type_id' => $iuran->id,
             'periode'        => '2026-10',
             'jumlah'         => 50000,
         ])->assertRedirect();
@@ -40,7 +40,7 @@ class AniTest extends TestCase
 
         $this->actingAs($admin)->post(route('pembayaran.store-tunai'), [
             'resident_id'    => $payment->resident_id,
-            'jenis_iuran_id' => $payment->jenis_iuran_id,
+            'contribution_type_id' => $payment->contribution_type_id,
             'periode'        => '2026-10',
             'jumlah'         => 50000,
         ])->assertSessionHasErrors('periode');

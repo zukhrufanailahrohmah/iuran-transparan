@@ -21,14 +21,14 @@
             </div>
 
             <div>
-                <label for="jenis_iuran_id" class="block text-sm font-medium">Jenis iuran</label>
-                <select id="jenis_iuran_id" name="jenis_iuran_id" class="w-full rounded border-gray-300">
+                <label for="contribution_type_id" class="block text-sm font-medium">Jenis iuran</label>
+                <select id="contribution_type_id" name="contribution_type_id" class="w-full rounded border-gray-300">
                     <option value="">Pilih iuran</option>
-                    @foreach ($jenisIuran as $j)
-                        <option value="{{ $j->id }}" @selected(old('jenis_iuran_id') == $j->id)>{{ $j->nama }}</option>
+                    @foreach ($ContributionType as $j)
+                        <option value="{{ $j->id }}" @selected(old('contribution_type_id') == $j->id)>{{ $j->nama }}</option>
                     @endforeach
                 </select>
-                @error('jenis_iuran_id') <p class="text-sm text-red-600">{{ $message }}</p> @enderror
+                @error('contribution_type_id') <p class="text-sm text-red-600">{{ $message }}</p> @enderror
             </div>
 
             <div>

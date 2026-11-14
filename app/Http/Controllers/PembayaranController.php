@@ -3,7 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Http\Requests\StorePembayaranTunaiRequest;
-use App\Models\JenisIuran;   // sesuaikan
+use App\Models\ContributionType;   // sesuaikan
 use App\Models\Payment;
 use App\Models\Resident;     // sesuaikan
 
@@ -13,7 +13,7 @@ class PembayaranController extends Controller
     {
         return view('pembayaran.create-tunai', [
             'residents'  => Resident::orderBy('nama')->get(),
-            'jenisIuran' => JenisIuran::orderBy('nama')->get(),
+            'ContributionType' => ContributionType::orderBy('nama')->get(),
         ]);
     }
 
