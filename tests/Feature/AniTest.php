@@ -67,4 +67,63 @@ class AniTest extends TestCase
 
     $this->assertDatabaseCount('payments', 0);
     }
+
+    public function test_v1_bendahara_setujui_pembayaran_jadi_lunas(): void
+    {
+    $admin = User::factory()->create(['role' => 'admin']);
+    $payment = Payment::factory()->create([
+        'metode' => 'transfer_manual',
+        'status' => 'menunggu_verifikasi',
+    ]);
+
+    $this->actingAs($admin)
+        ->post(route('pembayaran.setujui', $payment))
+        ->assertRedirect();
+
+    $this->assertDatabaseHas('payments', [
+        'id'                => $payment->id,
+        'status'            => 'lunas',
+        'diverifikasi_oleh' => $admin->id,
+    ]);
+    }
+
+    public function test_v2_tolak_tanpa_alasan_ditolak(): void
+    {
+    $admin = User::factory()->create(['role' => 'admin']);
+    $payment = Payment::factory()->create(['status' => 'menunggu_verifikasi']);
+
+    $this->actingAs($admin)
+        ->post(route('pembayaran.tolak', $payment), ['catatan_verifikasi' => ''])
+        ->assertSessionHasErrors('catatan_verifikasi');
+
+    $this->assertDatabaseHas('payments', [
+        'id'     => $payment->id,
+        'status' => 'menunggu_verifikasi',
+    ]);
+    }
+
+    public function test_v3_tolak_dengan_alasan_jadi_ditolak(): void
+    {
+    $admin = User::factory()->create(['role' => 'admin']);
+    $payment = Payment::factory()->create(['status' => 'menunggu_verifikasi']);
+
+    $this->actingAs($admin)
+        ->post(route('pembayaran.tolak', $payment), ['catatan_verifikasi' => 'Bukti transfer tidak terbaca'])
+        ->assertRedirect();
+
+    $this->assertDatabaseHas('payments', [
+        'id'                 => $payment->id,
+        'status'             => 'ditolak',
+        'catatan_verifikasi' => 'Bukti transfer tidak terbaca',
+    ]);
+    }
+
+    public function test_v4_warga_tidak_bisa_membuka_antrian_verifikasi(): void
+    {
+    $warga = User::factory()->create(['role' => 'warga']);
+
+    $this->actingAs($warga)
+        ->get(route('pembayaran.verifikasi'))
+        ->assertForbidden();
+    }
 }
