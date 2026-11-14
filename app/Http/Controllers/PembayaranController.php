@@ -32,17 +32,16 @@ class PembayaranController extends Controller
         return redirect()->route('pembayaran.create-tunai')
             ->with('success', 'Pembayaran tunai tercatat dan langsung lunas.');
     }
-}
 
-public function createTransfer()
-{
+    public function createTransfer()
+    {
     return view('pembayaran.create-transfer', [
         'jenisIuran' => ContributionType::orderBy('nama')->get(),
     ]);
-}
+    }
 
-public function storeTransfer(StorePembayaranTransferRequest $request)
-{
+    public function storeTransfer(StorePembayaranTransferRequest $request)
+    {
     $resident = Resident::where('user_id', $request->user()->id)->firstOrFail();
     $path = $request->file('bukti_transfer')->store('bukti-transfer', 'public');
 
@@ -59,4 +58,5 @@ public function storeTransfer(StorePembayaranTransferRequest $request)
 
     return redirect()->route('pembayaran.create-transfer')
         ->with('success', 'Bukti terkirim. Menunggu verifikasi bendahara.');
+    }
 }

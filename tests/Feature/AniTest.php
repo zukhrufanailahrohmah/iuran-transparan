@@ -49,10 +49,9 @@ class AniTest extends TestCase
 
         $this->assertDatabaseCount('payments', 1);
     }
-}
 
-public function test_a2_upload_bukti_format_salah_ditolak(): void
-{
+    public function test_a2_upload_bukti_format_salah_ditolak(): void
+    {
     Storage::fake('public');
 
     $user = User::factory()->create(['role' => 'warga']);
@@ -67,4 +66,5 @@ public function test_a2_upload_bukti_format_salah_ditolak(): void
     ])->assertSessionHasErrors('bukti_transfer');
 
     $this->assertDatabaseCount('payments', 0);
+    }
 }
