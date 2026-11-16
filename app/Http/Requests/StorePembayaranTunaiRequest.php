@@ -9,7 +9,7 @@ class StorePembayaranTunaiRequest extends FormRequest
 {
     public function authorize(): bool
     {
-        return true; // akses sudah dijaga middleware role:admin
+        return true; // akses sudah dijaga middleware peran:bendahara
     }
 
     public function rules(): array

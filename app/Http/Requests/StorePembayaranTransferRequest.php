@@ -10,7 +10,7 @@ class StorePembayaranTransferRequest extends FormRequest
 {
     public function authorize(): bool
     {
-        return true; // akses dijaga middleware role:warga
+        return true; // akses dijaga middleware peran:warga
     }
 
     public function rules(): array

@@ -90,7 +90,7 @@ class PembayaranController extends Controller
     {
     $user = $request->user();
 
-    if ($user->role !== 'admin') {
+    if ($user->peran !== 'bendahara') {
         $resident = Resident::where('user_id', $user->id)->first();
         abort_unless($resident && $resident->id === $payment->resident_id, 403);
     }

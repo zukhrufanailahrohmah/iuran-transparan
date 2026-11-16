@@ -6,7 +6,7 @@ use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\ContributionTypeController;
 
 // 1. Hanya bendahara
-Route::middleware(['auth', 'role:admin'])->group(function () {
+Route::middleware(['auth', 'peran:bendahara'])->group(function () {
     Route::get('/pembayaran/tunai/buat', [PembayaranController::class, 'createTunai'])->name('pembayaran.create-tunai');
     Route::post('/pembayaran/tunai', [PembayaranController::class, 'storeTunai'])->name('pembayaran.store-tunai');
     Route::get('/verifikasi', [VerifikasiController::class, 'index'])->name('pembayaran.verifikasi');
@@ -23,7 +23,7 @@ Route::middleware(['auth', 'role:admin'])->group(function () {
 });
 
 // 2. Hanya warga
-Route::middleware(['auth', 'role:warga'])->group(function () {
+Route::middleware(['auth', 'peran:warga'])->group(function () {
     Route::get('/iuran-saya', [PembayaranController::class, 'saya'])->name('pembayaran.saya');
     Route::get('/iuran-saya/transfer/buat', [PembayaranController::class, 'createTransfer'])->name('pembayaran.create-transfer');
     Route::post('/iuran-saya/transfer', [PembayaranController::class, 'storeTransfer'])->name('pembayaran.store-transfer');

@@ -17,7 +17,7 @@ class AniTest extends TestCase
 
     public function test_a3_tunai_oleh_bendahara_langsung_lunas(): void
     {
-        $admin = User::factory()->create(['role' => 'admin']);
+        $admin = User::factory()->create(['peran' => 'bendahara']);
         $resident = Resident::factory()->create();
         $iuran = ContributionType::factory()->create();
 
@@ -37,7 +37,7 @@ class AniTest extends TestCase
 
     public function test_a1_bayar_dua_kali_periode_sama_ditolak(): void
     {
-        $admin = User::factory()->create(['role' => 'admin']);
+        $admin = User::factory()->create(['peran' => 'bendahara']);
         $payment = Payment::factory()->create(['status' => 'lunas', 'periode' => '2026-10']);
 
         $this->actingAs($admin)->post(route('pembayaran.store-tunai'), [
@@ -54,7 +54,7 @@ class AniTest extends TestCase
     {
     Storage::fake('public');
 
-    $user = User::factory()->create(['role' => 'warga']);
+    $user = User::factory()->create(['peran' => 'warga']);
     Resident::factory()->create(['user_id' => $user->id]);
     $iuran = ContributionType::factory()->create();
 
@@ -70,7 +70,7 @@ class AniTest extends TestCase
 
     public function test_v1_bendahara_setujui_pembayaran_jadi_lunas(): void
     {
-    $admin = User::factory()->create(['role' => 'admin']);
+    $admin = User::factory()->create(['peran' => 'bendahara']);
     $payment = Payment::factory()->create([
         'metode' => 'transfer_manual',
         'status' => 'menunggu_verifikasi',
@@ -89,7 +89,7 @@ class AniTest extends TestCase
 
     public function test_v2_tolak_tanpa_alasan_ditolak(): void
     {
-    $admin = User::factory()->create(['role' => 'admin']);
+    $admin = User::factory()->create(['peran' => 'bendahara']);
     $payment = Payment::factory()->create(['status' => 'menunggu_verifikasi']);
 
     $this->actingAs($admin)
@@ -104,7 +104,7 @@ class AniTest extends TestCase
 
     public function test_v3_tolak_dengan_alasan_jadi_ditolak(): void
     {
-    $admin = User::factory()->create(['role' => 'admin']);
+    $admin = User::factory()->create(['peran' => 'bendahara']);
     $payment = Payment::factory()->create(['status' => 'menunggu_verifikasi']);
 
     $this->actingAs($admin)
@@ -120,7 +120,7 @@ class AniTest extends TestCase
 
     public function test_v4_warga_tidak_bisa_membuka_antrian_verifikasi(): void
     {
-    $warga = User::factory()->create(['role' => 'warga']);
+    $warga = User::factory()->create(['peran' => 'warga']);
 
     $this->actingAs($warga)
         ->get(route('pembayaran.verifikasi'))
@@ -129,7 +129,7 @@ class AniTest extends TestCase
 
     public function test_c1_batalkan_lunas_dengan_alasan_data_tetap_ada(): void
     {
-    $admin = User::factory()->create(['role' => 'admin']);
+    $admin = User::factory()->create(['peran' => 'bendahara']);
     $payment = Payment::factory()->create(['status' => 'lunas']);
 
     $this->actingAs($admin)
@@ -146,7 +146,7 @@ class AniTest extends TestCase
 
     public function test_c2_batalkan_tanpa_alasan_ditolak(): void
     {
-    $admin = User::factory()->create(['role' => 'admin']);
+    $admin = User::factory()->create(['peran' => 'bendahara']);
     $payment = Payment::factory()->create(['status' => 'lunas']);
 
     $this->actingAs($admin)
@@ -158,7 +158,7 @@ class AniTest extends TestCase
 
     public function test_c3_pembayaran_belum_lunas_tidak_bisa_dibatalkan(): void
     {
-    $admin = User::factory()->create(['role' => 'admin']);
+    $admin = User::factory()->create(['peran' => 'bendahara']);
     $payment = Payment::factory()->create(['status' => 'menunggu_verifikasi']);
 
     $this->actingAs($admin)
@@ -170,7 +170,7 @@ class AniTest extends TestCase
 
     public function test_c4_warga_tidak_bisa_membatalkan_pembayaran(): void
     {
-    $warga = User::factory()->create(['role' => 'warga']);
+    $warga = User::factory()->create(['peran' => 'warga']);
     $payment = Payment::factory()->create(['status' => 'lunas']);
 
     $this->actingAs($warga)
@@ -182,7 +182,7 @@ class AniTest extends TestCase
 
     public function test_d1_bendahara_bisa_membuka_detail_pembayaran(): void
     {
-    $admin = User::factory()->create(['role' => 'admin']);
+    $admin = User::factory()->create(['peran' => 'bendahara']);
     $payment = Payment::factory()->create();
 
     $this->actingAs($admin)
@@ -193,7 +193,7 @@ class AniTest extends TestCase
 
     public function test_d2_warga_bisa_membuka_detail_pembayaran_miliknya(): void
     {
-    $user = User::factory()->create(['role' => 'warga']);
+    $user = User::factory()->create(['peran' => 'warga']);
     $resident = Resident::factory()->create(['user_id' => $user->id]);
     $payment = Payment::factory()->create(['resident_id' => $resident->id]);
 
@@ -204,7 +204,7 @@ class AniTest extends TestCase
 
     public function test_d3_warga_tidak_bisa_membuka_detail_milik_warga_lain(): void
     {
-    $user = User::factory()->create(['role' => 'warga']);
+    $user = User::factory()->create(['peran' => 'warga']);
     Resident::factory()->create(['user_id' => $user->id]);
     $milikOrangLain = Payment::factory()->create();
 
@@ -215,7 +215,7 @@ class AniTest extends TestCase
 
     public function test_s1_iuran_saya_menampilkan_status_menunggu_verifikasi(): void
     {
-    $user = User::factory()->create(['role' => 'warga']);
+    $user = User::factory()->create(['peran' => 'warga']);
     $resident = Resident::factory()->create(['user_id' => $user->id]);
     Payment::factory()->create([
         'resident_id' => $resident->id,
@@ -232,7 +232,7 @@ class AniTest extends TestCase
 
     public function test_s2_iuran_saya_hanya_menampilkan_pembayaran_sendiri(): void
     {
-    $user = User::factory()->create(['role' => 'warga']);
+    $user = User::factory()->create(['peran' => 'warga']);
     $resident = Resident::factory()->create(['user_id' => $user->id]);
     Payment::factory()->create(['resident_id' => $resident->id, 'jumlah' => 12345]);
     Payment::factory()->create(['jumlah' => 77777]); // milik warga lain
@@ -246,7 +246,7 @@ class AniTest extends TestCase
 
     public function test_s3_bendahara_tidak_bisa_membuka_iuran_saya(): void
     {
-    $admin = User::factory()->create(['role' => 'admin']);
+    $admin = User::factory()->create(['peran' => 'bendahara']);
 
     $this->actingAs($admin)
         ->get(route('pembayaran.saya'))
@@ -265,7 +265,7 @@ class AniTest extends TestCase
 
     public function test_j1_bendahara_bisa_menambah_jenis_iuran(): void
     {
-    $admin = User::factory()->create(['role' => 'admin']);
+    $admin = User::factory()->create(['peran' => 'bendahara']);
 
     $this->actingAs($admin)->post(route('iuran.store'), $this->dataIuran())
         ->assertRedirect(route('iuran.index'));
@@ -275,7 +275,7 @@ class AniTest extends TestCase
 
     public function test_j2_nominal_negatif_atau_bukan_angka_ditolak(): void
     {
-    $admin = User::factory()->create(['role' => 'admin']);
+    $admin = User::factory()->create(['peran' => 'bendahara']);
 
     $this->actingAs($admin)->post(route('iuran.store'), $this->dataIuran(['nominal' => -100]))
         ->assertSessionHasErrors('nominal');
@@ -287,7 +287,7 @@ class AniTest extends TestCase
 
     public function test_j3_nama_iuran_tidak_boleh_kembar(): void
     {
-    $admin = User::factory()->create(['role' => 'admin']);
+    $admin = User::factory()->create(['peran' => 'bendahara']);
     ContributionType::factory()->create(['nama' => 'Kas RT']);
 
     $this->actingAs($admin)->post(route('iuran.store'), $this->dataIuran(['nama' => 'Kas RT']))
@@ -296,7 +296,7 @@ class AniTest extends TestCase
 
     public function test_j4_ubah_nominal_berhasil(): void
     {
-    $admin = User::factory()->create(['role' => 'admin']);
+    $admin = User::factory()->create(['peran' => 'bendahara']);
     $jenis = ContributionType::factory()->create(['nama' => 'Kas RT', 'nominal' => 10000]);
 
     $this->actingAs($admin)
@@ -308,7 +308,7 @@ class AniTest extends TestCase
 
     public function test_j5_nonaktifkan_tidak_menghapus_data(): void
     {
-    $admin = User::factory()->create(['role' => 'admin']);
+    $admin = User::factory()->create(['peran' => 'bendahara']);
     $jenis = ContributionType::factory()->create();
 
     $this->actingAs($admin)->patch(route('iuran.status', $jenis))->assertRedirect();
@@ -319,14 +319,14 @@ class AniTest extends TestCase
 
     public function test_j6_warga_tidak_bisa_membuka_halaman_jenis_iuran(): void
     {
-    $warga = User::factory()->create(['role' => 'warga']);
+    $warga = User::factory()->create(['peran' => 'warga']);
 
     $this->actingAs($warga)->get(route('iuran.index'))->assertForbidden();
     }
 
     public function test_f1_halaman_form_tunai_bisa_dibuka_bendahara(): void
     {
-    $admin = User::factory()->create(['role' => 'admin']);
+    $admin = User::factory()->create(['peran' => 'bendahara']);
 
     $this->actingAs($admin)
         ->get(route('pembayaran.create-tunai'))
@@ -335,7 +335,7 @@ class AniTest extends TestCase
 
     public function test_f2_halaman_form_transfer_bisa_dibuka_warga(): void
     {
-    $warga = User::factory()->create(['role' => 'warga']);
+    $warga = User::factory()->create(['peran' => 'warga']);
 
     $this->actingAs($warga)
         ->get(route('pembayaran.create-transfer'))

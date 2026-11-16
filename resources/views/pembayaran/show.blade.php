@@ -45,7 +45,7 @@
                 <a href="{{ route('pembayaran.kuitansi', $payment) }}" class="px-4 py-2 rounded bg-indigo-600 text-white">Unduh kuitansi</a>
             @endif
 
-            @if (auth()->user()->role === 'admin')
+            @if (auth()->user()->peran === 'bendahara')
                 <a href="{{ route('pembayaran.index') }}" class="px-4 py-2 rounded border">Kembali</a>
             @else
                 <a href="{{ route('pembayaran.saya') }}" class="px-4 py-2 rounded border">Kembali</a>

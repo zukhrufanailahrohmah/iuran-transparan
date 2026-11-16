@@ -8,7 +8,7 @@ class BatalkanPembayaranRequest extends FormRequest
 {
     public function authorize(): bool
     {
-        return true; // akses dijaga middleware role:admin
+        return true; // akses dijaga middleware peran:bendahara
     }
 
     public function rules(): array
