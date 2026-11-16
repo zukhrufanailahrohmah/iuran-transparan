@@ -1,20 +1,45 @@
+
 <?php
 
 use App\Http\Controllers\ProfileController;
 use Illuminate\Support\Facades\Route;
 
+// Halaman utama
 Route::get('/', function () {
     return view('welcome');
 });
 
-Route::get('/dashboard', function () {
-    return view('dashboard');
-})->middleware(['auth', 'verified'])->name('dashboard');
+// Dashboard berdasarkan peran pengguna
+Route::middleware(['auth'])->group(function () {
 
-Route::middleware('auth')->group(function () {
+    // Dashboard utama
+    Route::get('/dashboard', function () {
+        if (auth()->user()->peran === 'bendahara') {
+            return redirect()->route('bendahara.dashboard');
+        }
+
+        return redirect()->route('warga.dashboard');
+    })->name('dashboard');
+
+    // Halaman Bendahara
+    Route::middleware('peran:bendahara')->group(function () {
+        Route::get('/bendahara/dashboard', function () {
+            return view('bendahara.dashboard');
+        })->name('bendahara.dashboard');
+    });
+
+    // Halaman Warga
+    Route::middleware('peran:warga')->group(function () {
+        Route::get('/warga/dashboard', function () {
+            return view('warga.dashboard');
+        })->name('warga.dashboard');
+    });
+
+    // Profil pengguna
     Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');
     Route::patch('/profile', [ProfileController::class, 'update'])->name('profile.update');
     Route::delete('/profile', [ProfileController::class, 'destroy'])->name('profile.destroy');
+
 });
 
 require __DIR__.'/auth.php';
