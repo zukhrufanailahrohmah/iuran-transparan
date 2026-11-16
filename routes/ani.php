@@ -3,6 +3,7 @@
 use App\Http\Controllers\PembayaranController;
 use App\Http\Controllers\VerifikasiController;
 use Illuminate\Support\Facades\Route;
+use App\Http\Controllers\ContributionTypeController;
 
 // 1. Hanya bendahara
 Route::middleware(['auth', 'role:admin'])->group(function () {
@@ -13,6 +14,12 @@ Route::middleware(['auth', 'role:admin'])->group(function () {
     Route::post('/pembayaran/{payment}/tolak', [VerifikasiController::class, 'tolak'])->name('pembayaran.tolak');
     Route::get('/pembayaran', [PembayaranController::class, 'index'])->name('pembayaran.index');
     Route::post('/pembayaran/{payment}/batalkan', [PembayaranController::class, 'batalkan'])->name('pembayaran.batalkan');
+    Route::resource('jenis-iuran', ContributionTypeController::class)
+    ->parameters(['jenis-iuran' => 'contribution_type'])
+    ->names('iuran')
+    ->except(['show', 'destroy']);
+    Route::patch('jenis-iuran/{contribution_type}/status', [ContributionTypeController::class, 'ubahStatus'])
+    ->name('iuran.status');
 });
 
 // 2. Hanya warga

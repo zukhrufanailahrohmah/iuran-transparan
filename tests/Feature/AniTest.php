@@ -252,4 +252,75 @@ class AniTest extends TestCase
         ->get(route('pembayaran.saya'))
         ->assertForbidden();
     }
+
+    private function dataIuran(array $ganti = []): array
+    {
+    return array_merge([
+        'nama'    => 'Iuran Kebersihan',
+        'nominal' => 15000,
+        'periode' => 'bulanan',
+        'status'  => 'aktif',
+    ], $ganti);
+    }
+
+    public function test_j1_bendahara_bisa_menambah_jenis_iuran(): void
+    {
+    $admin = User::factory()->create(['role' => 'admin']);
+
+    $this->actingAs($admin)->post(route('iuran.store'), $this->dataIuran())
+        ->assertRedirect(route('iuran.index'));
+
+    $this->assertDatabaseHas('contribution_types', ['nama' => 'Iuran Kebersihan', 'nominal' => 15000]);
+    }
+
+    public function test_j2_nominal_negatif_atau_bukan_angka_ditolak(): void
+    {
+    $admin = User::factory()->create(['role' => 'admin']);
+
+    $this->actingAs($admin)->post(route('iuran.store'), $this->dataIuran(['nominal' => -100]))
+        ->assertSessionHasErrors('nominal');
+    $this->actingAs($admin)->post(route('iuran.store'), $this->dataIuran(['nominal' => 'lima ribu']))
+        ->assertSessionHasErrors('nominal');
+
+    $this->assertDatabaseCount('contribution_types', 0);
+    }
+
+    public function test_j3_nama_iuran_tidak_boleh_kembar(): void
+    {
+    $admin = User::factory()->create(['role' => 'admin']);
+    ContributionType::factory()->create(['nama' => 'Kas RT']);
+
+    $this->actingAs($admin)->post(route('iuran.store'), $this->dataIuran(['nama' => 'Kas RT']))
+        ->assertSessionHasErrors('nama');
+    }
+
+    public function test_j4_ubah_nominal_berhasil(): void
+    {
+    $admin = User::factory()->create(['role' => 'admin']);
+    $jenis = ContributionType::factory()->create(['nama' => 'Kas RT', 'nominal' => 10000]);
+
+    $this->actingAs($admin)
+        ->put(route('iuran.update', $jenis), $this->dataIuran(['nama' => 'Kas RT', 'nominal' => 12000]))
+        ->assertRedirect(route('iuran.index'));
+
+    $this->assertDatabaseHas('contribution_types', ['id' => $jenis->id, 'nominal' => 12000]);
+    }
+
+    public function test_j5_nonaktifkan_tidak_menghapus_data(): void
+    {
+    $admin = User::factory()->create(['role' => 'admin']);
+    $jenis = ContributionType::factory()->create();
+
+    $this->actingAs($admin)->patch(route('iuran.status', $jenis))->assertRedirect();
+
+    $this->assertDatabaseHas('contribution_types', ['id' => $jenis->id, 'status' => 'nonaktif']);
+    $this->assertDatabaseCount('contribution_types', 1);
+    }
+
+    public function test_j6_warga_tidak_bisa_membuka_halaman_jenis_iuran(): void
+    {
+    $warga = User::factory()->create(['role' => 'warga']);
+
+    $this->actingAs($warga)->get(route('iuran.index'))->assertForbidden();
+    }
 }
