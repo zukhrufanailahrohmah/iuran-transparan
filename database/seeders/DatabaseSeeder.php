@@ -22,6 +22,7 @@ class DatabaseSeeder extends Seeder
 
         $this->call([
             ResidentSeeder::class,
+            ContributionTypeSeeder::class,
         ]);
     }
 }

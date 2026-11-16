@@ -13,7 +13,6 @@ Route::middleware('auth')->group(function () {
     Route::patch('warga/{resident}/status', [ResidentController::class, 'ubahStatus'])
         ->name('residents.status');
 
-    /*
     // Jenis iuran: URL /jenis-iuran, nama route contribution-types.*
     Route::resource('jenis-iuran', ContributionTypeController::class)
         ->parameters(['jenis-iuran' => 'contribution_type'])
@@ -21,5 +20,4 @@ Route::middleware('auth')->group(function () {
         ->except(['show', 'destroy']);
     Route::patch('jenis-iuran/{contribution_type}/status', [ContributionTypeController::class, 'ubahStatus'])
         ->name('contribution-types.status');
-    */
 });

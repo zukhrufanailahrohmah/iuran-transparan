@@ -18,6 +18,9 @@
                     <x-nav-link :href="route('residents.index')" :active="request()->routeIs('residents.*')">
                         {{ __('Data warga') }}
                     </x-nav-link>
+                    <x-nav-link :href="route('contribution-types.index')" :active="request()->routeIs('contribution-types.*')">
+                        {{ __('Jenis iuran') }}
+                    </x-nav-link>
                 </div>
             </div>
 
@@ -75,6 +78,9 @@
             </x-responsive-nav-link>
             <x-responsive-nav-link :href="route('residents.index')" :active="request()->routeIs('residents.*')">
                 {{ __('Data warga') }}
+            </x-responsive-nav-link>
+            <x-responsive-nav-link :href="route('contribution-types.index')" :active="request()->routeIs('contribution-types.*')">
+                {{ __('Jenis iuran') }}
             </x-responsive-nav-link>
         </div>
 
