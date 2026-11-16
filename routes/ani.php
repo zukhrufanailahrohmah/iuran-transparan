@@ -10,6 +10,8 @@ Route::middleware(['auth', 'role:admin'])->group(function () {
     Route::get('/verifikasi', [VerifikasiController::class, 'index'])->name('pembayaran.verifikasi');
     Route::post('/pembayaran/{payment}/setujui', [VerifikasiController::class, 'setujui'])->name('pembayaran.setujui');
     Route::post('/pembayaran/{payment}/tolak', [VerifikasiController::class, 'tolak'])->name('pembayaran.tolak');
+    Route::get('/pembayaran', [PembayaranController::class, 'index'])->name('pembayaran.index');
+    Route::post('/pembayaran/{payment}/batalkan', [PembayaranController::class, 'batalkan'])->name('pembayaran.batalkan');
 });
 
 Route::middleware(['auth', 'role:warga'])->group(function () {

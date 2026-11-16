@@ -126,4 +126,57 @@ class AniTest extends TestCase
         ->get(route('pembayaran.verifikasi'))
         ->assertForbidden();
     }
+
+    public function test_c1_batalkan_lunas_dengan_alasan_data_tetap_ada(): void
+    {
+    $admin = User::factory()->create(['role' => 'admin']);
+    $payment = Payment::factory()->create(['status' => 'lunas']);
+
+    $this->actingAs($admin)
+        ->post(route('pembayaran.batalkan', $payment), ['catatan_verifikasi' => 'Salah input nominal'])
+        ->assertRedirect();
+
+    $this->assertDatabaseHas('payments', [
+        'id'                 => $payment->id,
+        'status'             => 'dibatalkan',
+        'catatan_verifikasi' => 'Salah input nominal',
+    ]);
+    $this->assertDatabaseCount('payments', 1);
+    }
+
+    public function test_c2_batalkan_tanpa_alasan_ditolak(): void
+    {
+    $admin = User::factory()->create(['role' => 'admin']);
+    $payment = Payment::factory()->create(['status' => 'lunas']);
+
+    $this->actingAs($admin)
+        ->post(route('pembayaran.batalkan', $payment), ['catatan_verifikasi' => ''])
+        ->assertSessionHasErrors('catatan_verifikasi');
+
+    $this->assertDatabaseHas('payments', ['id' => $payment->id, 'status' => 'lunas']);
+    }
+
+    public function test_c3_pembayaran_belum_lunas_tidak_bisa_dibatalkan(): void
+    {
+    $admin = User::factory()->create(['role' => 'admin']);
+    $payment = Payment::factory()->create(['status' => 'menunggu_verifikasi']);
+
+    $this->actingAs($admin)
+        ->post(route('pembayaran.batalkan', $payment), ['catatan_verifikasi' => 'Coba batalkan'])
+        ->assertSessionHas('error');
+
+    $this->assertDatabaseHas('payments', ['id' => $payment->id, 'status' => 'menunggu_verifikasi']);
+    }
+
+    public function test_c4_warga_tidak_bisa_membatalkan_pembayaran(): void
+    {
+    $warga = User::factory()->create(['role' => 'warga']);
+    $payment = Payment::factory()->create(['status' => 'lunas']);
+
+    $this->actingAs($warga)
+        ->post(route('pembayaran.batalkan', $payment), ['catatan_verifikasi' => 'Coba batalkan'])
+        ->assertForbidden();
+
+    $this->assertDatabaseHas('payments', ['id' => $payment->id, 'status' => 'lunas']);
+    }
 }

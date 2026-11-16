@@ -7,6 +7,7 @@ use App\Http\Requests\StorePembayaranTransferRequest;
 use App\Models\ContributionType;   // sesuaikan
 use App\Models\Payment;
 use App\Models\Resident;     // sesuaikan
+use App\Http\Requests\BatalkanPembayaranRequest;
 
 class PembayaranController extends Controller
 {
@@ -59,5 +60,29 @@ class PembayaranController extends Controller
 
     return redirect()->route('pembayaran.create-transfer')
         ->with('success', 'Bukti terkirim. Menunggu verifikasi bendahara.');
+    }
+
+    public function index() 
+    {
+    $payments = Payment::with(['resident', 'contributionType'])
+        ->where('status', 'lunas')
+        ->latest()
+        ->paginate(10);
+
+    return view('pembayaran.index', compact('payments'));
+    }
+
+    public function batalkan(BatalkanPembayaranRequest $request, Payment $payment)
+    {
+    if ($payment->status !== 'lunas') {
+        return back()->with('error', 'Hanya pembayaran berstatus lunas yang bisa dibatalkan.');
+    }
+
+    $payment->update([
+        'status'             => 'dibatalkan',
+        'catatan_verifikasi' => $request->catatan_verifikasi,
+    ]);
+
+    return back()->with('success', 'Pembayaran dibatalkan. Datanya tetap tersimpan.');
     }
 }
