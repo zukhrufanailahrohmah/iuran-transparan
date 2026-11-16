@@ -323,4 +323,22 @@ class AniTest extends TestCase
 
     $this->actingAs($warga)->get(route('iuran.index'))->assertForbidden();
     }
+
+    public function test_f1_halaman_form_tunai_bisa_dibuka_bendahara(): void
+    {
+    $admin = User::factory()->create(['role' => 'admin']);
+
+    $this->actingAs($admin)
+        ->get(route('pembayaran.create-tunai'))
+        ->assertOk();
+    }
+
+    public function test_f2_halaman_form_transfer_bisa_dibuka_warga(): void
+    {
+    $warga = User::factory()->create(['role' => 'warga']);
+
+    $this->actingAs($warga)
+        ->get(route('pembayaran.create-transfer'))
+        ->assertOk();
+    }
 }

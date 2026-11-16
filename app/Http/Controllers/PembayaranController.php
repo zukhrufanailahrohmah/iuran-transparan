@@ -16,7 +16,7 @@ class PembayaranController extends Controller
     {
         return view('pembayaran.create-tunai', [
             'residents'  => Resident::orderBy('nama')->get(),
-            'ContributionType' => ContributionType::orderBy('nama')->get(),
+            'jenisIuran' => ContributionType::orderBy('nama')->get(),
         ]);
     }
 
