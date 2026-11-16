@@ -8,6 +8,7 @@ use App\Models\ContributionType;   // sesuaikan
 use App\Models\Payment;
 use App\Models\Resident;     // sesuaikan
 use App\Http\Requests\BatalkanPembayaranRequest;
+use Illuminate\Http\Request;
 
 class PembayaranController extends Controller
 {
@@ -21,18 +22,17 @@ class PembayaranController extends Controller
 
     public function storeTunai(StorePembayaranTunaiRequest $request)
     {
-        Payment::create([
-            ...$request->validated(),
-            'metode'            => 'tunai',
-            'status'            => 'lunas',
-            'diverifikasi_oleh' => auth()->id(),
-            'diverifikasi_pada' => now(),
-            'dibayar_pada'      => now(),
-        ]);
+    $payment = Payment::create([
+        ...$request->validated(),
+        'metode'            => 'tunai',
+        'status'            => 'lunas',
+        'diverifikasi_oleh' => auth()->id(),
+        'diverifikasi_pada' => now(),
+        'dibayar_pada'      => now(),
+    ]);
 
-        // sementara kembali ke form; nanti diganti ke pembayaran.show
-        return redirect()->route('pembayaran.create-tunai')
-            ->with('success', 'Pembayaran tunai tercatat dan langsung lunas.');
+    return redirect()->route('pembayaran.show', $payment)
+        ->with('success', 'Pembayaran tunai tercatat dan langsung lunas.');
     }
 
     public function createTransfer()
@@ -58,8 +58,8 @@ class PembayaranController extends Controller
         'dibayar_pada'         => now(),
     ]);
 
-    return redirect()->route('pembayaran.create-transfer')
-        ->with('success', 'Bukti terkirim. Menunggu verifikasi bendahara.');
+    return redirect()->route('pembayaran.saya')
+    ->with('success', 'Bukti terkirim. Menunggu verifikasi bendahara.');
     }
 
     public function index() 
@@ -84,5 +84,51 @@ class PembayaranController extends Controller
     ]);
 
     return back()->with('success', 'Pembayaran dibatalkan. Datanya tetap tersimpan.');
+    }
+
+    public function show(Request $request, Payment $payment)
+    {
+    $user = $request->user();
+
+    if ($user->role !== 'admin') {
+        $resident = Resident::where('user_id', $user->id)->first();
+        abort_unless($resident && $resident->id === $payment->resident_id, 403);
+    }
+
+    $payment->load(['resident', 'contributionType']);
+
+    return view('pembayaran.show', compact('payment'));
+    }
+
+    public function saya(Request $request)
+    {
+    $resident = Resident::where('user_id', $request->user()->id)->first();
+    $periode = now()->format('Y-m');
+
+    $paymentsBulanIni = $resident
+        ? Payment::where('resident_id', $resident->id)->where('periode', $periode)->get()
+        : collect();
+
+    // Satu baris per iuran aktif: pilih lunas dulu, lalu menunggu verifikasi, lalu yang terbaru.
+    $statusPerIuran = ContributionType::aktif()->orderBy('nama')->get()
+        ->map(function ($iuran) use ($paymentsBulanIni) {
+            $milik = $paymentsBulanIni->where('contribution_type_id', $iuran->id);
+            $dipilih = $milik->firstWhere('status', 'lunas')
+                ?? $milik->firstWhere('status', 'menunggu_verifikasi')
+                ?? $milik->sortByDesc('id')->first();
+
+            return ['iuran' => $iuran, 'payment' => $dipilih];
+        });
+
+    $riwayat = $resident
+        ? Payment::with('contributionType')->where('resident_id', $resident->id)->latest()->paginate(10)
+        : null;
+
+    return view('pembayaran.saya', [
+        'resident'       => $resident,
+        'periode'        => $periode,
+        'statusPerIuran' => $statusPerIuran,
+        'riwayat'        => $riwayat,
+    ]);
     }
 }

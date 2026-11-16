@@ -21,6 +21,7 @@
                         <th class="py-2 pr-4">Periode</th>
                         <th class="py-2 pr-4">Jumlah</th>
                         <th class="py-2 pr-4">Metode</th>
+                        <th class="py-2 pr-4">Detail</th>
                         <th class="py-2">Batalkan</th>
                     </tr>
                 </thead>
@@ -32,6 +33,7 @@
                             <td class="py-2 pr-4">{{ $p->periode }}</td>
                             <td class="py-2 pr-4">Rp {{ number_format($p->jumlah, 0, ',', '.') }}</td>
                             <td class="py-2 pr-4">{{ $p->metode }}</td>
+                            <td class="py-2 pr-4"><a href="{{ route('pembayaran.show', $p) }}" class="text-indigo-600 underline">Lihat</a></td>
                             <td class="py-2">
                                 <form method="POST" action="{{ route('pembayaran.batalkan', $p) }}" class="space-y-1">
                                     @csrf
@@ -42,7 +44,7 @@
                         </tr>
                     @empty
                         <tr>
-                            <td colspan="6" class="py-6 text-center text-gray-500">Belum ada pembayaran lunas.</td>
+                            <td colspan="7" class="py-6 text-center text-gray-500">Belum ada pembayaran lunas.</td>
                         </tr>
                     @endforelse
                 </tbody>

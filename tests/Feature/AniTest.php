@@ -179,4 +179,77 @@ class AniTest extends TestCase
 
     $this->assertDatabaseHas('payments', ['id' => $payment->id, 'status' => 'lunas']);
     }
+
+    public function test_d1_bendahara_bisa_membuka_detail_pembayaran(): void
+    {
+    $admin = User::factory()->create(['role' => 'admin']);
+    $payment = Payment::factory()->create();
+
+    $this->actingAs($admin)
+        ->get(route('pembayaran.show', $payment))
+        ->assertOk()
+        ->assertSee($payment->resident->nama);
+    }
+
+    public function test_d2_warga_bisa_membuka_detail_pembayaran_miliknya(): void
+    {
+    $user = User::factory()->create(['role' => 'warga']);
+    $resident = Resident::factory()->create(['user_id' => $user->id]);
+    $payment = Payment::factory()->create(['resident_id' => $resident->id]);
+
+    $this->actingAs($user)
+        ->get(route('pembayaran.show', $payment))
+        ->assertOk();
+    }
+
+    public function test_d3_warga_tidak_bisa_membuka_detail_milik_warga_lain(): void
+    {
+    $user = User::factory()->create(['role' => 'warga']);
+    Resident::factory()->create(['user_id' => $user->id]);
+    $milikOrangLain = Payment::factory()->create();
+
+    $this->actingAs($user)
+        ->get(route('pembayaran.show', $milikOrangLain))
+        ->assertForbidden();
+    }
+
+    public function test_s1_iuran_saya_menampilkan_status_menunggu_verifikasi(): void
+    {
+    $user = User::factory()->create(['role' => 'warga']);
+    $resident = Resident::factory()->create(['user_id' => $user->id]);
+    Payment::factory()->create([
+        'resident_id' => $resident->id,
+        'metode'      => 'transfer_manual',
+        'status'      => 'menunggu_verifikasi',
+        'periode'     => now()->format('Y-m'),
+    ]);
+
+    $this->actingAs($user)
+        ->get(route('pembayaran.saya'))
+        ->assertOk()
+        ->assertSee('menunggu verifikasi bendahara');   
+    }
+
+    public function test_s2_iuran_saya_hanya_menampilkan_pembayaran_sendiri(): void
+    {
+    $user = User::factory()->create(['role' => 'warga']);
+    $resident = Resident::factory()->create(['user_id' => $user->id]);
+    Payment::factory()->create(['resident_id' => $resident->id, 'jumlah' => 12345]);
+    Payment::factory()->create(['jumlah' => 77777]); // milik warga lain
+
+    $this->actingAs($user)
+        ->get(route('pembayaran.saya'))
+        ->assertOk()
+        ->assertSee('12.345')
+        ->assertDontSee('77.777');
+    }
+
+    public function test_s3_bendahara_tidak_bisa_membuka_iuran_saya(): void
+    {
+    $admin = User::factory()->create(['role' => 'admin']);
+
+    $this->actingAs($admin)
+        ->get(route('pembayaran.saya'))
+        ->assertForbidden();
+    }
 }
