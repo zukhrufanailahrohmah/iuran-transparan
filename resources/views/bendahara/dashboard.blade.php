@@ -148,7 +148,8 @@
             <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-4">
 
                 <!-- Data Warga -->
-                <div class="border border-slate-200 rounded-xl p-5 hover:border-blue-400 hover:bg-blue-50 transition">
+                <a href="{{ route('residents.index') }}"
+                   class="block border border-slate-200 rounded-xl p-5 hover:border-blue-400 hover:bg-blue-50 transition">
                     <div class="bg-blue-100 text-blue-700 rounded-xl w-11 h-11 flex items-center justify-center mb-4 text-xl">
                         ♙
                     </div>
@@ -156,7 +157,7 @@
                     <p class="text-sm text-slate-500 mt-2">
                         Mengelola informasi dan data warga RT.
                     </p>
-                </div>
+                </a>
 
                 <!-- Jenis Iuran -->
                 <div class="border border-slate-200 rounded-xl p-5 hover:border-blue-400 hover:bg-blue-50 transition">
