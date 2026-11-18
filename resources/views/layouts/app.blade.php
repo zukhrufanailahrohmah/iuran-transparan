@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="{{ str_replace('_', '-', app()->getLocale()) }}">
 <head>
@@ -22,6 +21,7 @@
         <aside class="shrink-0 bg-slate-900 text-white flex flex-col min-h-screen"
                style="width: 256px; min-width: 256px;">
 
+            <!-- LOGO -->
             <div class="px-6 py-7 border-b border-slate-700">
                 <h1 class="text-2xl font-bold tracking-wide">
                     Iuran<span class="text-blue-400">Transparan</span>
@@ -31,6 +31,7 @@
                 </p>
             </div>
 
+            <!-- MENU SIDEBAR -->
             <nav class="flex-1 px-4 py-6 space-y-2">
 
                 <p class="text-xs uppercase tracking-wider text-slate-400 px-3 mb-3">
@@ -39,43 +40,110 @@
 
                 @if(auth()->user()->peran === 'bendahara')
 
+                    <!-- DASHBOARD -->
                     <a href="{{ route('bendahara.dashboard') }}"
-                       class="flex items-center gap-3 px-4 py-3 rounded-lg bg-blue-600 text-white">
+                       class="flex items-center gap-3 px-4 py-3 rounded-lg transition
+                       {{ request()->routeIs('bendahara.dashboard') ? 'bg-blue-600 text-white' : 'text-slate-300 hover:bg-slate-800 hover:text-white' }}">
                         <span>▦</span>
                         <span class="font-medium">Dashboard</span>
                     </a>
 
-                    <div class="mt-6 px-3 text-xs uppercase tracking-wider text-slate-400">
+                    <div class="mt-6 px-3 py-2 text-xs uppercase tracking-wider text-slate-400">
                         Pengelolaan
                     </div>
 
-                    <div class="px-4 py-3 text-slate-400 text-sm">Data Warga</div>
-                    <div class="px-4 py-3 text-slate-400 text-sm">Jenis Iuran</div>
-                    <div class="px-4 py-3 text-slate-400 text-sm">Pembayaran</div>
-                    <div class="px-4 py-3 text-slate-400 text-sm">Pengeluaran</div>
-                    <div class="px-4 py-3 text-slate-400 text-sm">Laporan</div>
-                    <div class="px-4 py-3 text-slate-400 text-sm">Arisan</div>
+                    <!-- DATA WARGA -->
+                    <a href="{{ route('residents.index') }}"
+                       class="flex items-center gap-3 px-4 py-3 rounded-lg transition
+                       {{ request()->routeIs('residents.*') ? 'bg-blue-600 text-white' : 'text-slate-300 hover:bg-slate-800 hover:text-white' }}">
+                        <span>👥</span>
+                        <span>Data Warga</span>
+                    </a>
+
+                    <!-- JENIS IURAN -->
+                    <a href="{{ route('iuran.index') }}"
+                       class="flex items-center gap-3 px-4 py-3 rounded-lg transition
+                       {{ request()->routeIs('iuran.*') ? 'bg-blue-600 text-white' : 'text-slate-300 hover:bg-slate-800 hover:text-white' }}">
+                        <span>📋</span>
+                        <span>Jenis Iuran</span>
+                    </a>
+
+                    <!-- PEMBAYARAN -->
+                    <a href="{{ route('pembayaran.index') }}"
+                       class="flex items-center gap-3 px-4 py-3 rounded-lg transition
+                       {{ request()->routeIs('pembayaran.index', 'pembayaran.show') ? 'bg-blue-600 text-white' : 'text-slate-300 hover:bg-slate-800 hover:text-white' }}">
+                        <span>💳</span>
+                        <span>Pembayaran</span>
+                    </a>
+
+                    <!-- VERIFIKASI -->
+                    <a href="{{ route('pembayaran.verifikasi') }}"
+                       class="flex items-center gap-3 px-4 py-3 rounded-lg transition
+                       {{ request()->routeIs('pembayaran.verifikasi') ? 'bg-blue-600 text-white' : 'text-slate-300 hover:bg-slate-800 hover:text-white' }}">
+                        <span>✔</span>
+                        <span>Verifikasi Pembayaran</span>
+                    </a>
+
+                    <!-- MENU YANG BELUM TERSEDIA -->
+                    <div class="mt-6 px-3 py-2 text-xs uppercase tracking-wider text-slate-400">
+                        Menu Lainnya
+                    </div>
+
+                    <div class="flex items-center justify-between px-4 py-3 text-slate-500 text-sm cursor-not-allowed">
+                        <span>💸 Pengeluaran</span>
+                        <span class="text-xs">Segera hadir</span>
+                    </div>
+
+                    <div class="flex items-center justify-between px-4 py-3 text-slate-500 text-sm cursor-not-allowed">
+                        <span>📊 Laporan</span>
+                        <span class="text-xs">Segera hadir</span>
+                    </div>
+
+                    <div class="flex items-center justify-between px-4 py-3 text-slate-500 text-sm cursor-not-allowed">
+                        <span>🤝 Arisan</span>
+                        <span class="text-xs">Segera hadir</span>
+                    </div>
 
                 @else
 
+                    <!-- DASHBOARD WARGA -->
                     <a href="{{ route('warga.dashboard') }}"
-                       class="flex items-center gap-3 px-4 py-3 rounded-lg bg-blue-600 text-white">
+                       class="flex items-center gap-3 px-4 py-3 rounded-lg transition
+                       {{ request()->routeIs('warga.dashboard') ? 'bg-blue-600 text-white' : 'text-slate-300 hover:bg-slate-800 hover:text-white' }}">
                         <span>▦</span>
                         <span class="font-medium">Dashboard</span>
                     </a>
 
-                    <div class="mt-6 px-3 text-xs uppercase tracking-wider text-slate-400">
+                    <div class="mt-6 px-3 py-2 text-xs uppercase tracking-wider text-slate-400">
                         Layanan Warga
                     </div>
 
-                    <div class="px-4 py-3 text-slate-400 text-sm">Tagihan Iuran</div>
-                    <div class="px-4 py-3 text-slate-400 text-sm">Riwayat Pembayaran</div>
-                    <div class="px-4 py-3 text-slate-400 text-sm">Informasi Arisan</div>
+                    <!-- TAGIHAN IURAN -->
+                    <a href="{{ route('pembayaran.saya') }}"
+                       class="flex items-center gap-3 px-4 py-3 rounded-lg transition
+                       {{ request()->routeIs('pembayaran.saya') ? 'bg-blue-600 text-white' : 'text-slate-300 hover:bg-slate-800 hover:text-white' }}">
+                        <span>📋</span>
+                        <span>Tagihan Iuran</span>
+                    </a>
+
+                    <!-- RIWAYAT PEMBAYARAN -->
+                    <a href="{{ route('pembayaran.saya') }}"
+                       class="flex items-center gap-3 px-4 py-3 rounded-lg text-slate-300 hover:bg-slate-800 hover:text-white transition">
+                        <span>💳</span>
+                        <span>Riwayat Pembayaran</span>
+                    </a>
+
+                    <!-- ARISAN -->
+                    <div class="flex items-center justify-between px-4 py-3 text-slate-500 text-sm cursor-not-allowed">
+                        <span>🤝 Informasi Arisan</span>
+                        <span class="text-xs">Segera hadir</span>
+                    </div>
 
                 @endif
 
             </nav>
 
+            <!-- INFORMASI PENGGUNA -->
             <div class="px-6 py-5 border-t border-slate-700">
                 <p class="text-sm font-medium">
                     {{ auth()->user()->name }}
