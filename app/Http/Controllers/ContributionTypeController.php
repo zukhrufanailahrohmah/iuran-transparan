@@ -21,12 +21,12 @@ class ContributionTypeController extends Controller
             ->paginate(10)
             ->withQueryString();
 
-        return view('contribution-types.index', compact('jenisIuran'));
+        return view('iuran.index', compact('jenisIuran'));
     }
 
     public function create(): View
     {
-        return view('contribution-types.create');
+        return view('iuran.create');
     }
 
     public function store(Request $request): RedirectResponse
@@ -35,13 +35,13 @@ class ContributionTypeController extends Controller
 
         ContributionType::create($data);
 
-        return redirect()->route('contribution-types.index')
+        return redirect()->route('iuran.index')
             ->with('sukses', 'Jenis iuran berhasil ditambahkan.');
     }
 
     public function edit(ContributionType $contributionType): View
     {
-        return view('contribution-types.edit', ['jenis' => $contributionType]);
+        return view('iuran.edit', ['jenis' => $contributionType]);
     }
 
     public function update(Request $request, ContributionType $contributionType): RedirectResponse
@@ -50,7 +50,7 @@ class ContributionTypeController extends Controller
 
         $contributionType->update($data);
 
-        return redirect()->route('contribution-types.index')
+        return redirect()->route('iuran.index')
             ->with('sukses', 'Jenis iuran berhasil diperbarui.');
     }
 
