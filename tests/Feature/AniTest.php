@@ -341,4 +341,18 @@ class AniTest extends TestCase
         ->get(route('pembayaran.create-transfer'))
         ->assertOk();
     }
+
+    public function test_d4_detail_pembayaran_yang_sudah_diverifikasi_bisa_dibuka(): void
+    {
+    $admin = User::factory()->create(['peran' => 'bendahara']);
+    $payment = Payment::factory()->create([
+        'status'            => 'lunas',
+        'diverifikasi_oleh' => $admin->id,
+        'diverifikasi_pada' => now(),
+    ]);
+
+    $this->actingAs($admin)
+        ->get(route('pembayaran.show', $payment))
+        ->assertOk();
+    }
 }
