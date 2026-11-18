@@ -17,7 +17,7 @@ return new class extends Migration
 
             // Keterkaitan dengan akun login. Boleh kosong karena tidak semua warga punya akun.
             // unique(): satu akun hanya boleh terhubung ke satu warga.
-            $table->foreignId('user_id')->nullable()->unique()->constrained()->nullOnDelete();
+            $table->foreignId('user_id')->nullable()->unique()->constrained('pengguna')->nullOnDelete();
 
             $table->string('nama', 100);
             $table->string('alamat', 150);          // alamat atau blok, contoh: "Blok A No. 12"

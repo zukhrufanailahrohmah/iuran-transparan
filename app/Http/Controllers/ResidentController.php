@@ -97,7 +97,7 @@ class ResidentController extends Controller
             'status' => ['required', Rule::in([Resident::STATUS_AKTIF, Resident::STATUS_NONAKTIF])],
             'user_id' => [
                 'nullable',
-                'exists:users,id',
+                'exists:pengguna,id',
                 Rule::unique('residents', 'user_id')->ignore($resident?->id),
             ],
         ];
