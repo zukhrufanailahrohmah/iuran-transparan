@@ -14,6 +14,9 @@ return Application::configure(basePath: dirname(__DIR__))
         $middleware->alias([
             'peran' => \App\Http\Middleware\CekPeran::class,
         ]);
+
+        // Midtrans tidak membawa token CSRF, jadi alamat notifikasi dikecualikan.
+        $middleware->validateCsrfTokens(except: ['midtrans/notifikasi']);
     })
     ->withExceptions(function (Exceptions $exceptions): void {
         //
