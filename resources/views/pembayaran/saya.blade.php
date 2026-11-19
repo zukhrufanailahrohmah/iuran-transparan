@@ -42,6 +42,7 @@
                     </table>
                 </div>
                 <a href="{{ route('pembayaran.create-transfer') }}" class="inline-block mt-3 px-4 py-2 rounded bg-indigo-600 text-white">Bayar lewat transfer</a>
+                <a href="{{ route('pembayaran.online.buat') }}" class="inline-block mt-3 ml-2 px-4 py-2 rounded border border-indigo-600 text-indigo-600">Bayar online</a>
             </section>
 
             <section>

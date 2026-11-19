@@ -10,6 +10,7 @@ use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Storage;
+use App\Services\PaymentGateway;
 
 class AniTest extends TestCase
 {
@@ -406,5 +407,168 @@ class AniTest extends TestCase
     $this->actingAs($user)
         ->get(route('pembayaran.kuitansi', $milikOrangLain))
         ->assertForbidden();
+    }
+
+    protected function setUp(): void
+    {
+    parent::setUp();
+    config(['payment.driver' => 'simulasi', 'payment.server_key' => 'kunci-tes']);
+    }
+
+    private function notifikasi(Payment $p, string $status = 'settlement', ?string $signature = null, ?string $gross = null): array
+    {
+    $gross ??= number_format($p->jumlah, 2, '.', '');
+    $kode = '200';
+
+    return [
+        'order_id'           => $p->order_id,
+        'status_code'        => $kode,
+        'gross_amount'       => $gross,
+        'transaction_status' => $status,
+        'signature_key'      => $signature ?? app(PaymentGateway::class)->signature($p->order_id, $kode, $gross),
+    ];
+    }
+
+    private function paymentPending(array $ganti = []): Payment
+    {
+    return Payment::factory()->create(array_merge([
+        'status'   => 'pending',
+        'metode'   => 'qris',
+        'order_id' => 'IT-1-AAAAAA',
+        'jumlah'   => 50000,
+    ], $ganti));
+    }
+
+        public function test_a5_notifikasi_sukses_jadi_menunggu_verifikasi_bukan_lunas(): void
+    {
+        $p = $this->paymentPending();
+
+        $this->postJson(route('pembayaran.notifikasi'), $this->notifikasi($p))->assertOk();
+
+        $this->assertDatabaseHas('payments', ['id' => $p->id, 'status' => 'menunggu_verifikasi']);
+        $this->assertDatabaseMissing('payments', ['id' => $p->id, 'status' => 'lunas']);
+    }
+
+    public function test_a4_notifikasi_signature_palsu_ditolak_status_tidak_berubah(): void
+    {
+        $p = $this->paymentPending();
+
+        $this->postJson(route('pembayaran.notifikasi'), $this->notifikasi($p, 'settlement', 'signature-palsu'))
+            ->assertForbidden();
+
+        $this->assertDatabaseHas('payments', ['id' => $p->id, 'status' => 'pending']);
+    }
+
+    public function test_o1_notifikasi_gagal_dan_kedaluwarsa(): void
+    {
+        $gagal = $this->paymentPending(['order_id' => 'IT-2-BBBBBB']);
+        $habis = $this->paymentPending(['order_id' => 'IT-3-CCCCCC']);
+
+        $this->postJson(route('pembayaran.notifikasi'), $this->notifikasi($gagal, 'deny'))->assertOk();
+        $this->postJson(route('pembayaran.notifikasi'), $this->notifikasi($habis, 'expire'))->assertOk();
+
+        $this->assertDatabaseHas('payments', ['id' => $gagal->id, 'status' => 'gagal']);
+        $this->assertDatabaseHas('payments', ['id' => $habis->id, 'status' => 'kedaluwarsa']);
+    }
+
+    public function test_o2_notifikasi_tidak_mengubah_pembayaran_yang_sudah_lunas(): void
+    {
+        $p = $this->paymentPending(['status' => 'lunas']);
+
+        $this->postJson(route('pembayaran.notifikasi'), $this->notifikasi($p, 'deny'))->assertOk();
+
+        $this->assertDatabaseHas('payments', ['id' => $p->id, 'status' => 'lunas']);
+    }
+
+    public function test_o3_jumlah_notifikasi_tidak_cocok_ditolak(): void
+    {
+        $p = $this->paymentPending();
+
+        $this->postJson(route('pembayaran.notifikasi'), $this->notifikasi($p, 'settlement', null, '10000.00'))
+            ->assertStatus(422);
+
+        $this->assertDatabaseHas('payments', ['id' => $p->id, 'status' => 'pending']);
+    }
+
+    public function test_o4_warga_memulai_pembayaran_online_jadi_pending_dengan_nominal_iuran(): void
+    {
+        $user = User::factory()->create(['peran' => 'warga']);
+        $resident = Resident::factory()->create(['user_id' => $user->id]);
+        $iuran = ContributionType::factory()->create(['nominal' => 25000, 'status' => 'aktif']);
+
+        $this->actingAs($user)->post(route('pembayaran.online.store'), [
+            'contribution_type_id' => $iuran->id,
+            'periode'              => '2026-10',
+            'metode'               => 'qris',
+        ])->assertRedirect();
+
+        $this->assertDatabaseHas('payments', [
+            'resident_id' => $resident->id,
+            'status'      => 'pending',
+            'metode'      => 'qris',
+            'jumlah'      => 25000,
+        ]);
+        $this->assertNotNull(Payment::first()->order_id);
+    }
+
+    public function test_o5_simulasi_berhasil_jadi_menunggu_verifikasi(): void
+    {
+        $user = User::factory()->create(['peran' => 'warga']);
+        $resident = Resident::factory()->create(['user_id' => $user->id]);
+        $p = $this->paymentPending(['resident_id' => $resident->id, 'metode' => 'bank']);
+
+        $this->actingAs($user)
+            ->post(route('pembayaran.online.simulasi', $p), ['hasil' => 'berhasil'])
+            ->assertRedirect();
+
+        $this->assertDatabaseHas('payments', ['id' => $p->id, 'status' => 'menunggu_verifikasi']);
+    }
+
+    public function test_o6_pembayaran_online_milik_warga_lain_ditolak(): void
+    {
+        $user = User::factory()->create(['peran' => 'warga']);
+        Resident::factory()->create(['user_id' => $user->id]);
+        $milikOrangLain = $this->paymentPending();
+
+        $this->actingAs($user)
+            ->post(route('pembayaran.online.simulasi', $milikOrangLain), ['hasil' => 'berhasil'])
+            ->assertForbidden();
+
+        $this->assertDatabaseHas('payments', ['id' => $milikOrangLain->id, 'status' => 'pending']);
+    }
+
+    public function test_o7_sudah_lunas_tidak_bisa_memulai_pembayaran_online_lagi(): void
+    {
+        $user = User::factory()->create(['peran' => 'warga']);
+        $resident = Resident::factory()->create(['user_id' => $user->id]);
+        $iuran = ContributionType::factory()->create(['status' => 'aktif']);
+        Payment::factory()->create([
+            'resident_id'          => $resident->id,
+            'contribution_type_id' => $iuran->id,
+            'periode'              => '2026-10',
+            'status'               => 'lunas',
+        ]);
+
+        $this->actingAs($user)->post(route('pembayaran.online.store'), [
+            'contribution_type_id' => $iuran->id,
+            'periode'              => '2026-10',
+            'metode'               => 'qris',
+        ])->assertSessionHasErrors('periode');
+
+        $this->assertDatabaseCount('payments', 1);
+    }
+
+    public function test_o8_tombol_simulasi_mati_kalau_driver_midtrans(): void
+    {
+        config(['payment.driver' => 'midtrans']);
+        $user = User::factory()->create(['peran' => 'warga']);
+        $resident = Resident::factory()->create(['user_id' => $user->id]);
+        $p = $this->paymentPending(['resident_id' => $resident->id]);
+
+        $this->actingAs($user)
+            ->post(route('pembayaran.online.simulasi', $p), ['hasil' => 'berhasil'])
+            ->assertNotFound();
+
+        $this->assertDatabaseHas('payments', ['id' => $p->id, 'status' => 'pending']);
     }
 }

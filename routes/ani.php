@@ -5,6 +5,8 @@ use App\Http\Controllers\VerifikasiController;
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\ContributionTypeController;
 use App\Http\Controllers\KuitansiController;
+use App\Http\Controllers\MidtransNotifikasiController;
+use App\Http\Controllers\PembayaranOnlineController;
 
 // 1. Hanya bendahara
 Route::middleware(['auth', 'peran:bendahara'])->group(function () {
@@ -28,6 +30,11 @@ Route::middleware(['auth', 'peran:warga'])->group(function () {
     Route::get('/iuran-saya', [PembayaranController::class, 'saya'])->name('pembayaran.saya');
     Route::get('/iuran-saya/transfer/buat', [PembayaranController::class, 'createTransfer'])->name('pembayaran.create-transfer');
     Route::post('/iuran-saya/transfer', [PembayaranController::class, 'storeTransfer'])->name('pembayaran.store-transfer');
+    Route::get('/iuran-saya/online/buat', [PembayaranOnlineController::class, 'create'])->name('pembayaran.online.buat');
+    Route::post('/iuran-saya/online', [PembayaranOnlineController::class, 'store'])->name('pembayaran.online.store');
+    Route::get('/iuran-saya/online/{payment}', [PembayaranOnlineController::class, 'bayar'])->whereNumber('payment')->name('pembayaran.online.bayar');
+    Route::post('/iuran-saya/online/{payment}/simulasi', [PembayaranOnlineController::class, 'simulasi'])->whereNumber('payment')->name('pembayaran.online.simulasi');
+    Route::post('/iuran-saya/online/{payment}/cek', [PembayaranOnlineController::class, 'cekStatus'])->whereNumber('payment')->name('pembayaran.online.cek');
 });
 
 // 3. Semua yang sudah login (bendahara dan warga); pembatasan di controller
@@ -39,3 +46,6 @@ Route::middleware('auth')->group(function () {
         ->whereNumber('payment')
         ->name('pembayaran.kuitansi');
 });
+
+// 4. Midtrans notifikasi (tidak perlu login)
+Route::post('/midtrans/notifikasi', MidtransNotifikasiController::class)->name('pembayaran.notifikasi');
