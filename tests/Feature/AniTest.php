@@ -355,4 +355,56 @@ class AniTest extends TestCase
         ->get(route('pembayaran.show', $payment))
         ->assertOk();
     }
+
+    public function test_k1_bendahara_bisa_unduh_kuitansi_pembayaran_lunas(): void
+    {
+    $admin = User::factory()->create(['peran' => 'bendahara']);
+    $payment = Payment::factory()->create([
+        'status'            => 'lunas',
+        'diverifikasi_oleh' => $admin->id,
+        'diverifikasi_pada' => now(),
+    ]);
+
+    $this->actingAs($admin)
+        ->get(route('pembayaran.kuitansi', $payment))
+        ->assertOk()
+        ->assertHeader('content-type', 'application/pdf');
+    }
+
+    public function test_k2_warga_bisa_unduh_kuitansi_miliknya(): void
+    {
+    $user = User::factory()->create(['peran' => 'warga']);
+    $resident = Resident::factory()->create(['user_id' => $user->id]);
+    $payment = Payment::factory()->create(['resident_id' => $resident->id, 'status' => 'lunas']);
+
+    $this->actingAs($user)
+        ->get(route('pembayaran.kuitansi', $payment))
+        ->assertOk()
+        ->assertHeader('content-type', 'application/pdf');
+    }
+
+    public function test_a6_kuitansi_pembayaran_belum_lunas_ditolak(): void
+    {
+    $user = User::factory()->create(['peran' => 'warga']);
+    $resident = Resident::factory()->create(['user_id' => $user->id]);
+    $payment = Payment::factory()->create([
+        'resident_id' => $resident->id,
+        'status'      => 'menunggu_verifikasi',
+    ]);
+    $admin = User::factory()->create(['peran' => 'bendahara']);
+
+    $this->actingAs($user)->get(route('pembayaran.kuitansi', $payment))->assertForbidden();
+    $this->actingAs($admin)->get(route('pembayaran.kuitansi', $payment))->assertForbidden();
+    }
+
+    public function test_a6_kuitansi_milik_warga_lain_ditolak(): void
+    {
+    $user = User::factory()->create(['peran' => 'warga']);
+    Resident::factory()->create(['user_id' => $user->id]);
+    $milikOrangLain = Payment::factory()->create(['status' => 'lunas']);
+
+    $this->actingAs($user)
+        ->get(route('pembayaran.kuitansi', $milikOrangLain))
+        ->assertForbidden();
+    }
 }

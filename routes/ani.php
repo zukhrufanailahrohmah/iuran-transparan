@@ -4,6 +4,7 @@ use App\Http\Controllers\PembayaranController;
 use App\Http\Controllers\VerifikasiController;
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\ContributionTypeController;
+use App\Http\Controllers\KuitansiController;
 
 // 1. Hanya bendahara
 Route::middleware(['auth', 'peran:bendahara'])->group(function () {
@@ -34,4 +35,7 @@ Route::middleware('auth')->group(function () {
     Route::get('/pembayaran/{payment}', [PembayaranController::class, 'show'])
         ->whereNumber('payment')
         ->name('pembayaran.show');
+        Route::get('/pembayaran/{payment}/kuitansi', [KuitansiController::class, 'unduh'])
+        ->whereNumber('payment')
+        ->name('pembayaran.kuitansi');
 });
