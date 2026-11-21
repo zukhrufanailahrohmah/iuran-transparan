@@ -10,6 +10,12 @@
             <x-link-button :href="route('pengeluaran.create')">+ Catat Pengeluaran</x-link-button>
         </div>
 
+        <div class="flex flex-wrap gap-4 text-sm">
+            <a href="{{ route('tunggakan.index') }}" class="text-indigo-600 underline">Tunggakan</a>
+            <a href="{{ route('riwayat.index') }}" class="text-indigo-600 underline">Riwayat transaksi</a>
+            <a href="{{ route('laporan.bulanan') }}" class="text-indigo-600 underline">Laporan bulanan</a>
+        </div>
+
         <x-flash-sukses />
         @if (session('error'))
             <div class="rounded-md bg-red-50 p-4 text-sm text-red-800" role="alert">{{ session('error') }}</div>

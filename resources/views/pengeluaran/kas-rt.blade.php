@@ -3,6 +3,7 @@
         <div>
             <h1 class="text-2xl font-bold text-slate-800">Kas RT: Pengeluaran</h1>
             <p class="text-sm text-slate-500 mt-1">Daftar pengeluaran RT beserta nota, terbuka untuk semua warga.</p>
+            <a href="{{ route('laporan.bulanan') }}" class="inline-block mt-2 text-sm text-indigo-600 underline">Lihat laporan bulanan</a>
         </div>
 
         @if ($errors->any())
