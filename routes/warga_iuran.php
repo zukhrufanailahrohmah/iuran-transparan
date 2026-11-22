@@ -1,3 +1,4 @@
+
 <?php
 
 use App\Http\Controllers\ContributionTypeController;
@@ -9,7 +10,9 @@ Route::middleware('auth')->group(function () {
     Route::resource('warga', ResidentController::class)
         ->parameters(['warga' => 'resident'])
         ->names('residents')
-        ->except(['show', 'destroy']);
+        ->except(['destroy']);
+
+    // Mengaktifkan atau menonaktifkan warga
     Route::patch('warga/{resident}/status', [ResidentController::class, 'ubahStatus'])
         ->name('residents.status');
 
@@ -19,6 +22,7 @@ Route::middleware('auth')->group(function () {
         ->parameters(['jenis-iuran' => 'contribution_type'])
         ->names('contribution-types')
         ->except(['show', 'destroy']);
+
     Route::patch('jenis-iuran/{contribution_type}/status', [ContributionTypeController::class, 'ubahStatus'])
         ->name('contribution-types.status');
     */

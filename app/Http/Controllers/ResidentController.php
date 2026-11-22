@@ -10,14 +10,11 @@ use Illuminate\Validation\Rule;
 use Illuminate\View\View;
 
 /**
- * Manajemen data warga (Fitur 2).
+ * Manajemen data warga.
  * Warga yang pindah dinonaktifkan, bukan dihapus.
  */
 class ResidentController extends Controller
 {
-    /**
-     * Menampilkan daftar warga dengan pencarian, filter status, dan pagination.
-     */
     public function index(Request $request): View
     {
         $residents = Resident::with('user')
@@ -45,10 +42,24 @@ class ResidentController extends Controller
             $this->atribut()
         );
 
+        $data['ikut_arisan'] = $request->boolean('ikut_arisan');
+
         Resident::create($data);
 
         return redirect()->route('residents.index')
             ->with('sukses', 'Data warga berhasil ditambahkan.');
+    }
+
+    public function show(Resident $resident): View
+    {
+        $resident->load([
+            'payments' => function ($query) {
+                $query->with('contributionType')
+                    ->orderByDesc('created_at');
+            },
+        ]);
+
+        return view('residents.show', compact('resident'));
     }
 
     public function edit(Resident $resident): View
@@ -67,15 +78,14 @@ class ResidentController extends Controller
             $this->atribut()
         );
 
+        $data['ikut_arisan'] = $request->boolean('ikut_arisan');
+
         $resident->update($data);
 
         return redirect()->route('residents.index')
             ->with('sukses', 'Data warga berhasil diperbarui.');
     }
 
-    /**
-     * Mengaktifkan atau menonaktifkan warga.
-     */
     public function ubahStatus(Resident $resident): RedirectResponse
     {
         $statusBaru = $resident->isAktif()
@@ -91,9 +101,6 @@ class ResidentController extends Controller
         return back()->with('sukses', $pesan);
     }
 
-    /**
-     * Aturan validasi data warga.
-     */
     private function aturan(?Resident $resident = null): array
     {
         return [
@@ -108,6 +115,7 @@ class ResidentController extends Controller
                     Resident::STATUS_NONAKTIF,
                 ]),
             ],
+            'ikut_arisan' => ['sometimes', 'boolean'],
             'user_id' => [
                 'nullable',
                 'exists:pengguna,id',
@@ -138,6 +146,7 @@ class ResidentController extends Controller
             'no_hp' => 'Nomor HP',
             'tanggal_mulai_tinggal' => 'Tanggal mulai tinggal',
             'status' => 'Status',
+            'ikut_arisan' => 'Keikutsertaan arisan',
             'user_id' => 'Akun login',
         ];
     }
