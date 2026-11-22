@@ -36,11 +36,11 @@
                     </p>
 
                     <h2 class="text-4xl font-bold mt-3">
-                        Belum tersedia
+                        Rp{{ number_format($saldoKas, 0, ',', '.') }}
                     </h2>
 
                     <p class="text-sm text-blue-100 mt-3">
-                        Saldo akan ditampilkan setelah data pengeluaran terintegrasi.
+                        Saldo dihitung dari total pemasukan dikurangi total pengeluaran.
                     </p>
                 </div>
 
@@ -103,8 +103,8 @@
                                 Total Pengeluaran
                             </p>
 
-                            <h3 class="text-xl font-bold text-slate-400 mt-2">
-                                Belum tersedia
+                            <h3 class="text-2xl font-bold text-slate-800 mt-2">
+                                Rp{{ number_format($totalPengeluaran, 0, ',', '.') }}
                             </h3>
                         </div>
 
@@ -118,7 +118,7 @@
                     </div>
 
                     <p class="text-xs text-slate-400 mt-4">
-                        Menunggu integrasi data pengeluaran
+                        Akumulasi pengeluaran berstatus aktif
                     </p>
                 </div>
 
@@ -139,7 +139,7 @@
                             <svg class="w-7 h-7" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                 <path stroke-linecap="round" stroke-linejoin="round"
                                       stroke-width="2"
-                                      d="M16 21v-2a4 4 0 00-4-4H6a4 4 0 00-4 4v2m16-10a4 4 0 100-8 4 4 0 000 8zM12 7a4 4 0 11-8 0 4 4 0 018 0zm8 7a4 4 0 014 4v3"/>
+                                      d="M16 21v-2a4 4 0 00-4-4H6a4 4 0 00-4 4v2m16-10a4 4 0 100-8 4 4 0 000 8zM12 7a4 4 0 11-8 0 4 4 0 018 0m8 7a4 4 0 014 4v3"/>
                             </svg>
                         </div>
                     </div>
@@ -240,7 +240,9 @@
                 </a>
 
                 <!-- Pengeluaran -->
-                <div class="border border-slate-200 rounded-xl p-5 hover:border-blue-400 hover:bg-blue-50 transition">
+                <a href="{{ route('pengeluaran.index') }}"
+                   class="block border border-slate-200 rounded-xl p-5 hover:border-blue-400 hover:bg-blue-50 transition">
+
                     <div class="bg-red-100 text-red-700 rounded-xl w-11 h-11 flex items-center justify-center mb-4 text-xl">
                         ↘
                     </div>
@@ -250,10 +252,12 @@
                     <p class="text-sm text-slate-500 mt-2">
                         Mencatat pengeluaran keuangan kas RT.
                     </p>
-                </div>
+                </a>
 
                 <!-- Laporan Keuangan -->
-                <div class="border border-slate-200 rounded-xl p-5 hover:border-blue-400 hover:bg-blue-50 transition">
+                <a href="{{ route('laporan.bulanan') }}"
+                   class="block border border-slate-200 rounded-xl p-5 hover:border-blue-400 hover:bg-blue-50 transition">
+
                     <div class="bg-amber-100 text-amber-700 rounded-xl w-11 h-11 flex items-center justify-center mb-4 text-xl">
                         ▥
                     </div>
@@ -263,7 +267,7 @@
                     <p class="text-sm text-slate-500 mt-2">
                         Melihat laporan pemasukan dan pengeluaran.
                     </p>
-                </div>
+                </a>
 
                 <!-- Arisan -->
                 <div class="border border-slate-200 rounded-xl p-5 hover:border-blue-400 hover:bg-blue-50 transition">
@@ -294,7 +298,7 @@
 
             @forelse ($aktivitasTerbaru as $aktivitas)
 
-                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 py-4 border-b border-slate-100 last:border-0">
+                <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 py-4 border-b border-slate-100 last:border-0">
 
                     <div>
                         <p class="font-semibold text-slate-800">

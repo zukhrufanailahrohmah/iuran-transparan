@@ -4,29 +4,28 @@ namespace App\Http\Controllers;
 
 use App\Models\Payment;
 use App\Models\Resident;
+use App\Services\KeuanganService;
 use Illuminate\View\View;
 
 class DashboardBendaharaController extends Controller
 {
-    public function index(): View
+    public function index(KeuanganService $keuangan): View
     {
-        // Total pemasukan dari pembayaran yang sudah lunas.
-        $totalPemasukan = Payment::where('status', 'lunas')
-            ->sum('jumlah');
+        $totalPemasukan = $keuangan->totalPemasukan();
+        $totalPengeluaran = $keuangan->totalPengeluaran();
+        $saldoKas = $keuangan->saldoKas();
+        $jumlahPenunggak = $keuangan->jumlahPenunggak();
 
-        // Total warga yang masih aktif.
         $totalWarga = Resident::aktif()->count();
 
-        // Jumlah pembayaran yang menunggu verifikasi.
         $menungguVerifikasi = Payment::where(
             'status',
             'menunggu_verifikasi'
         )->count();
 
-        // Aktivitas pembayaran terbaru.
         $aktivitasTerbaru = Payment::with([
             'resident',
-            'contributionType',
+            'contributionType'
         ])
             ->latest()
             ->take(5)
@@ -34,6 +33,9 @@ class DashboardBendaharaController extends Controller
 
         return view('bendahara.dashboard', compact(
             'totalPemasukan',
+            'totalPengeluaran',
+            'saldoKas',
+            'jumlahPenunggak',
             'totalWarga',
             'menungguVerifikasi',
             'aktivitasTerbaru'

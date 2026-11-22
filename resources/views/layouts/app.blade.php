@@ -26,6 +26,7 @@
                 <h1 class="text-2xl font-bold tracking-wide">
                     Iuran<span class="text-blue-400">Transparan</span>
                 </h1>
+
                 <p class="text-xs text-slate-400 mt-2">
                     Sistem Informasi Kas RT
                 </p>
@@ -44,10 +45,12 @@
                     <a href="{{ route('bendahara.dashboard') }}"
                        class="flex items-center gap-3 px-4 py-3 rounded-lg transition
                        {{ request()->routeIs('bendahara.dashboard') ? 'bg-blue-600 text-white' : 'text-slate-300 hover:bg-slate-800 hover:text-white' }}">
+
                         <span>▦</span>
                         <span class="font-medium">Dashboard</span>
                     </a>
 
+                    <!-- PENGELOLAAN -->
                     <div class="mt-6 px-3 py-2 text-xs uppercase tracking-wider text-slate-400">
                         Pengelolaan
                     </div>
@@ -56,6 +59,7 @@
                     <a href="{{ route('residents.index') }}"
                        class="flex items-center gap-3 px-4 py-3 rounded-lg transition
                        {{ request()->routeIs('residents.*') ? 'bg-blue-600 text-white' : 'text-slate-300 hover:bg-slate-800 hover:text-white' }}">
+
                         <span>👥</span>
                         <span>Data Warga</span>
                     </a>
@@ -64,6 +68,7 @@
                     <a href="{{ route('iuran.index') }}"
                        class="flex items-center gap-3 px-4 py-3 rounded-lg transition
                        {{ request()->routeIs('iuran.*') ? 'bg-blue-600 text-white' : 'text-slate-300 hover:bg-slate-800 hover:text-white' }}">
+
                         <span>📋</span>
                         <span>Jenis Iuran</span>
                     </a>
@@ -72,33 +77,44 @@
                     <a href="{{ route('pembayaran.index') }}"
                        class="flex items-center gap-3 px-4 py-3 rounded-lg transition
                        {{ request()->routeIs('pembayaran.index', 'pembayaran.show') ? 'bg-blue-600 text-white' : 'text-slate-300 hover:bg-slate-800 hover:text-white' }}">
+
                         <span>💳</span>
                         <span>Pembayaran</span>
                     </a>
 
-                    <!-- VERIFIKASI -->
+                    <!-- VERIFIKASI PEMBAYARAN -->
                     <a href="{{ route('pembayaran.verifikasi') }}"
                        class="flex items-center gap-3 px-4 py-3 rounded-lg transition
                        {{ request()->routeIs('pembayaran.verifikasi') ? 'bg-blue-600 text-white' : 'text-slate-300 hover:bg-slate-800 hover:text-white' }}">
+
                         <span>✔</span>
                         <span>Verifikasi Pembayaran</span>
                     </a>
 
-                    <!-- MENU YANG BELUM TERSEDIA -->
+                    <!-- PENGELUARAN -->
+                    <a href="{{ route('pengeluaran.index') }}"
+                       class="flex items-center gap-3 px-4 py-3 rounded-lg transition
+                       {{ request()->routeIs('pengeluaran.*') ? 'bg-blue-600 text-white' : 'text-slate-300 hover:bg-slate-800 hover:text-white' }}">
+
+                        <span>💸</span>
+                        <span>Pengeluaran</span>
+                    </a>
+
+                    <!-- LAPORAN -->
+                    <a href="{{ route('laporan.bulanan') }}"
+                       class="flex items-center gap-3 px-4 py-3 rounded-lg transition
+                       {{ request()->routeIs('laporan.*') ? 'bg-blue-600 text-white' : 'text-slate-300 hover:bg-slate-800 hover:text-white' }}">
+
+                        <span>📊</span>
+                        <span>Laporan</span>
+                    </a>
+
+                    <!-- MENU LAINNYA -->
                     <div class="mt-6 px-3 py-2 text-xs uppercase tracking-wider text-slate-400">
                         Menu Lainnya
                     </div>
 
-                    <div class="flex items-center justify-between px-4 py-3 text-slate-500 text-sm cursor-not-allowed">
-                        <span>💸 Pengeluaran</span>
-                        <span class="text-xs">Segera hadir</span>
-                    </div>
-
-                    <div class="flex items-center justify-between px-4 py-3 text-slate-500 text-sm cursor-not-allowed">
-                        <span>📊 Laporan</span>
-                        <span class="text-xs">Segera hadir</span>
-                    </div>
-
+                    <!-- ARISAN -->
                     <div class="flex items-center justify-between px-4 py-3 text-slate-500 text-sm cursor-not-allowed">
                         <span>🤝 Arisan</span>
                         <span class="text-xs">Segera hadir</span>
@@ -110,10 +126,12 @@
                     <a href="{{ route('warga.dashboard') }}"
                        class="flex items-center gap-3 px-4 py-3 rounded-lg transition
                        {{ request()->routeIs('warga.dashboard') ? 'bg-blue-600 text-white' : 'text-slate-300 hover:bg-slate-800 hover:text-white' }}">
+
                         <span>▦</span>
                         <span class="font-medium">Dashboard</span>
                     </a>
 
+                    <!-- LAYANAN WARGA -->
                     <div class="mt-6 px-3 py-2 text-xs uppercase tracking-wider text-slate-400">
                         Layanan Warga
                     </div>
@@ -122,6 +140,7 @@
                     <a href="{{ route('pembayaran.saya') }}"
                        class="flex items-center gap-3 px-4 py-3 rounded-lg transition
                        {{ request()->routeIs('pembayaran.saya') ? 'bg-blue-600 text-white' : 'text-slate-300 hover:bg-slate-800 hover:text-white' }}">
+
                         <span>📋</span>
                         <span>Tagihan Iuran</span>
                     </a>
@@ -129,11 +148,12 @@
                     <!-- RIWAYAT PEMBAYARAN -->
                     <a href="{{ route('pembayaran.saya') }}"
                        class="flex items-center gap-3 px-4 py-3 rounded-lg text-slate-300 hover:bg-slate-800 hover:text-white transition">
+
                         <span>💳</span>
                         <span>Riwayat Pembayaran</span>
                     </a>
 
-                    <!-- ARISAN -->
+                    <!-- INFORMASI ARISAN -->
                     <div class="flex items-center justify-between px-4 py-3 text-slate-500 text-sm cursor-not-allowed">
                         <span>🤝 Informasi Arisan</span>
                         <span class="text-xs">Segera hadir</span>
@@ -145,12 +165,15 @@
 
             <!-- INFORMASI PENGGUNA -->
             <div class="px-6 py-5 border-t border-slate-700">
+
                 <p class="text-sm font-medium">
                     {{ auth()->user()->name }}
                 </p>
+
                 <p class="text-xs text-slate-400 mt-1">
                     {{ auth()->user()->peran === 'bendahara' ? 'Bendahara' : 'Warga' }}
                 </p>
+
             </div>
 
         </aside>
@@ -164,12 +187,15 @@
                 <div class="flex justify-between items-center w-full gap-4">
 
                     <div class="flex flex-col justify-center">
+
                         <h2 class="text-lg font-semibold text-slate-800 leading-6">
                             Sistem Informasi Iuran RT
                         </h2>
+
                         <p class="text-sm text-slate-500 mt-1">
                             Selamat datang di IuranTransparan
                         </p>
+
                     </div>
 
                     <!-- PROFIL DAN KELUAR -->
@@ -177,13 +203,16 @@
 
                         <a href="{{ route('profile.edit') }}"
                            class="flex items-center justify-center h-10 px-4 text-sm font-medium text-slate-600 hover:text-blue-600 rounded-lg hover:bg-slate-50">
+
                             Profil
                         </a>
 
                         <form method="POST" action="{{ route('logout') }}" class="m-0">
                             @csrf
+
                             <button type="submit"
                                     class="flex items-center justify-center h-10 px-5 rounded-lg bg-red-50 text-red-600 text-sm font-medium hover:bg-red-100">
+
                                 Keluar
                             </button>
                         </form>
