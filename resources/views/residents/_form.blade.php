@@ -1,3 +1,4 @@
+
 {{-- Form bersama untuk tambah dan ubah warga. Variabel: $resident (null saat tambah), $users --}}
 @php
     $resident = $resident ?? null;
@@ -8,7 +9,7 @@
     <div>
         <x-input-label for="nama" value="Nama lengkap" />
         <x-text-input id="nama" name="nama" type="text" class="mt-1 block w-full"
-            :value="old('nama', $resident?->nama)" required autofocus />
+            :value="old('nama', $resident?->nama)" required autofocus/>
         <x-input-error :messages="$errors->get('nama')" class="mt-2" />
     </div>
 
@@ -23,7 +24,7 @@
         <x-input-label for="no_hp" value="Nomor HP" />
         <x-text-input id="no_hp" name="no_hp" type="tel" class="mt-1 block w-full"
             :value="old('no_hp', $resident?->no_hp)" placeholder="081234567890" required />
-        <x-input-error :messages="$errors->get('no_hp')" class="mt-2" />
+        <x-input-error :messages="$errors->get('no_hp')" class="mt-2"/>
     </div>
 
     <div>
@@ -43,6 +44,31 @@
             @endforeach
         </select>
         <x-input-error :messages="$errors->get('status')" class="mt-2" />
+    </div>
+
+    {{-- Keikutsertaan arisan --}}
+    <div class="rounded-lg border border-gray-200 p-4">
+        <label for="ikut_arisan" class="flex items-start gap-3 cursor-pointer">
+            <input
+                id="ikut_arisan"
+                type="checkbox"
+                name="ikut_arisan"
+                value="1"
+                class="mt-1 rounded border-gray-300 text-indigo-600 shadow-sm focus:ring-indigo-500"
+                @checked((bool) old('ikut_arisan', $resident?->ikut_arisan ?? false))
+            >
+
+            <span>
+                <span class="block text-sm font-medium text-gray-700">
+                    Warga mengikuti arisan
+                </span>
+                <span class="block mt-1 text-xs text-gray-500">
+                    Centang jika warga ini terdaftar sebagai peserta arisan RT.
+                </span>
+            </span>
+        </label>
+
+        <x-input-error :messages="$errors->get('ikut_arisan')" class="mt-2" />
     </div>
 
     <div>

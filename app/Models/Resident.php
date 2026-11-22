@@ -25,6 +25,7 @@ class Resident extends Model
         'alamat',
         'no_hp',
         'status',
+        'ikut_arisan',
         'tanggal_mulai_tinggal',
     ];
 
@@ -32,6 +33,7 @@ class Resident extends Model
     {
         return [
             'tanggal_mulai_tinggal' => 'date',
+            'ikut_arisan' => 'boolean',
         ];
     }
 
@@ -45,8 +47,6 @@ class Resident extends Model
 
     /**
      * Pembayaran milik warga ini.
-     * Model Payment dikerjakan teman satu tim (Fitur 4). Method ini baru bisa
-     * dipakai setelah model Payment ada dan tabelnya punya kolom resident_id.
      */
     public function payments(): HasMany
     {
@@ -59,7 +59,7 @@ class Resident extends Model
     }
 
     /**
-     * Hanya warga aktif. Dipakai Fitur Tunggakan: Resident::aktif()->get()
+     * Hanya warga aktif.
      */
     public function scopeAktif(Builder $query): Builder
     {
@@ -67,7 +67,7 @@ class Resident extends Model
     }
 
     /**
-     * Pencarian berdasarkan nama, alamat, atau nomor HP. Kosong = semua data.
+     * Pencarian berdasarkan nama, alamat, atau nomor HP.
      */
     public function scopeCari(Builder $query, ?string $kata): Builder
     {
@@ -81,7 +81,7 @@ class Resident extends Model
     }
 
     /**
-     * Filter berdasarkan status. Kosong = semua status.
+     * Filter berdasarkan status.
      */
     public function scopeBerstatus(Builder $query, ?string $status): Builder
     {
