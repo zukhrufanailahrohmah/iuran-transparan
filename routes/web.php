@@ -1,6 +1,7 @@
 
 <?php
 
+use App\Http\Controllers\DashboardBendaharaController;
 use App\Http\Controllers\ProfileController;
 use Illuminate\Support\Facades\Route;
 
@@ -23,9 +24,10 @@ Route::middleware(['auth'])->group(function () {
 
     // Halaman Bendahara
     Route::middleware('peran:bendahara')->group(function () {
-        Route::get('/bendahara/dashboard', function () {
-            return view('bendahara.dashboard');
-        })->name('bendahara.dashboard');
+        Route::get(
+            '/bendahara/dashboard',
+            [DashboardBendaharaController::class, 'index']
+        )->name('bendahara.dashboard');
     });
 
     // Halaman Warga
@@ -36,13 +38,18 @@ Route::middleware(['auth'])->group(function () {
     });
 
     // Profil pengguna
-    Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');
-    Route::patch('/profile', [ProfileController::class, 'update'])->name('profile.update');
-    Route::delete('/profile', [ProfileController::class, 'destroy'])->name('profile.destroy');
+    Route::get('/profile', [ProfileController::class, 'edit'])
+        ->name('profile.edit');
+
+    Route::patch('/profile', [ProfileController::class, 'update'])
+        ->name('profile.update');
+
+    Route::delete('/profile', [ProfileController::class, 'destroy'])
+        ->name('profile.destroy');
 
 });
 
+// File route lainnya
 require __DIR__.'/auth.php';
 require __DIR__.'/warga_iuran.php';
-
 require __DIR__.'/ani.php';

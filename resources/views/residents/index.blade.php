@@ -1,4 +1,3 @@
-
 <x-app-layout>
     <x-slot name="header">
         <div class="flex items-center justify-between">
@@ -24,7 +23,7 @@
                         <x-text-input id="q" name="q" type="search"
                             class="mt-1 block w-full"
                             :value="request('q')"
-                            placeholder="Nama, alamat, atau nomor HP" />
+                            placeholder="Nama, alamat, atau nomor HP"/>
                     </div>
 
                     <div>
@@ -46,6 +45,7 @@
                     </div>
                 </form>
 
+                {{-- Tabel data warga --}}
                 <div class="overflow-x-auto">
                     <table class="min-w-full divide-y divide-gray-200 text-sm">
                         <thead class="bg-gray-50">
@@ -71,14 +71,19 @@
                                     <td class="px-4 py-3 font-medium text-gray-900">
                                         {{ $resident->nama }}
                                     </td>
+
                                     <td class="px-4 py-3">{{ $resident->alamat }}</td>
+
                                     <td class="px-4 py-3">{{ $resident->no_hp }}</td>
+
                                     <td class="px-4 py-3">
                                         {{ $resident->tanggal_mulai_tinggal->format('d/m/Y') }}
                                     </td>
+
                                     <td class="px-4 py-3">
                                         {{ $resident->user?->email ?? '-' }}
                                     </td>
+
                                     <td class="px-4 py-3">
                                         @if ($resident->ikut_arisan)
                                             <span class="inline-flex rounded-full bg-green-100 px-3 py-1 text-xs font-medium text-green-700">
@@ -90,16 +95,27 @@
                                             </span>
                                         @endif
                                     </td>
+
                                     <td class="px-4 py-3">
                                         <x-status-badge :status="$resident->status" />
                                     </td>
+
                                     <td class="px-4 py-3">
-                                        <div class="flex items-center justify-end gap-4">
+                                        <div class="flex items-center justify-end gap-4 whitespace-nowrap">
+
+                                            {{-- Detail warga --}}
+                                            <a href="{{ route('residents.show', $resident) }}"
+                                                class="font-medium text-blue-600 hover:text-blue-800">
+                                                Detail
+                                            </a>
+
+                                            {{-- Ubah data warga --}}
                                             <a href="{{ route('residents.edit', $resident) }}"
-                                                class="text-indigo-600 hover:text-indigo-800">
+                                                class="font-medium text-indigo-600 hover:text-indigo-800">
                                                 Ubah
                                             </a>
 
+                                            {{-- Aktifkan / nonaktifkan --}}
                                             <form method="POST"
                                                 action="{{ route('residents.status', $resident) }}"
                                                 onsubmit="return confirm({{ Js::from($pesanKonfirmasi) }})">
@@ -107,10 +123,11 @@
                                                 @method('PATCH')
 
                                                 <button type="submit"
-                                                    class="{{ $resident->isAktif() ? 'text-red-600 hover:text-red-800' : 'text-green-700 hover:text-green-900' }}">
+                                                    class="font-medium {{ $resident->isAktif() ? 'text-red-600 hover:text-red-800' : 'text-green-700 hover:text-green-900' }}">
                                                     {{ $resident->isAktif() ? 'Nonaktifkan' : 'Aktifkan' }}
                                                 </button>
                                             </form>
+
                                         </div>
                                     </td>
                                 </tr>
@@ -125,9 +142,11 @@
                     </table>
                 </div>
 
+                {{-- Pagination --}}
                 <div class="mt-6">
                     {{ $residents->links() }}
                 </div>
+
             </div>
         </div>
     </div>

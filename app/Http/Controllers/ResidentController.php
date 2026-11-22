@@ -10,15 +10,11 @@ use Illuminate\Validation\Rule;
 use Illuminate\View\View;
 
 /**
- * Manajemen data warga (Fitur 2).
+ * Manajemen data warga.
  * Warga yang pindah dinonaktifkan, bukan dihapus.
  */
 class ResidentController extends Controller
 {
-    /**
-     * Menampilkan daftar warga dengan pencarian,
-     * filter status, dan pagination.
-     */
     public function index(Request $request): View
     {
         $residents = Resident::with('user')
@@ -31,9 +27,6 @@ class ResidentController extends Controller
         return view('residents.index', compact('residents'));
     }
 
-    /**
-     * Menampilkan formulir tambah warga.
-     */
     public function create(): View
     {
         return view('residents.create', [
@@ -41,9 +34,6 @@ class ResidentController extends Controller
         ]);
     }
 
-    /**
-     * Menyimpan data warga baru.
-     */
     public function store(Request $request): RedirectResponse
     {
         $data = $request->validate(
@@ -60,9 +50,18 @@ class ResidentController extends Controller
             ->with('sukses', 'Data warga berhasil ditambahkan.');
     }
 
-    /**
-     * Menampilkan formulir edit warga.
-     */
+    public function show(Resident $resident): View
+    {
+        $resident->load([
+            'payments' => function ($query) {
+                $query->with('contributionType')
+                    ->orderByDesc('created_at');
+            },
+        ]);
+
+        return view('residents.show', compact('resident'));
+    }
+
     public function edit(Resident $resident): View
     {
         return view('residents.edit', [
@@ -71,13 +70,8 @@ class ResidentController extends Controller
         ]);
     }
 
-    /**
-     * Memperbarui data warga.
-     */
-    public function update(
-        Request $request,
-        Resident $resident
-    ): RedirectResponse {
+    public function update(Request $request, Resident $resident): RedirectResponse
+    {
         $data = $request->validate(
             $this->aturan($resident),
             $this->pesan(),
@@ -92,18 +86,13 @@ class ResidentController extends Controller
             ->with('sukses', 'Data warga berhasil diperbarui.');
     }
 
-    /**
-     * Mengaktifkan atau menonaktifkan warga.
-     */
     public function ubahStatus(Resident $resident): RedirectResponse
     {
         $statusBaru = $resident->isAktif()
             ? Resident::STATUS_NONAKTIF
             : Resident::STATUS_AKTIF;
 
-        $resident->update([
-            'status' => $statusBaru,
-        ]);
+        $resident->update(['status' => $statusBaru]);
 
         $pesan = $statusBaru === Resident::STATUS_AKTIF
             ? "{$resident->nama} diaktifkan kembali."
@@ -112,35 +101,13 @@ class ResidentController extends Controller
         return back()->with('sukses', $pesan);
     }
 
-    /**
-     * Aturan validasi data warga.
-     */
     private function aturan(?Resident $resident = null): array
     {
         return [
-            'nama' => [
-                'required',
-                'string',
-                'max:100',
-            ],
-
-            'alamat' => [
-                'required',
-                'string',
-                'max:150',
-            ],
-
-            'no_hp' => [
-                'required',
-                'regex:/^(\+62|62|0)8[0-9]{7,12}$/',
-            ],
-
-            'tanggal_mulai_tinggal' => [
-                'required',
-                'date',
-                'before_or_equal:today',
-            ],
-
+            'nama' => ['required', 'string', 'max:100'],
+            'alamat' => ['required', 'string', 'max:150'],
+            'no_hp' => ['required', 'regex:/^(\+62|62|0)8[0-9]{7,12}$/'],
+            'tanggal_mulai_tinggal' => ['required', 'date', 'before_or_equal:today'],
             'status' => [
                 'required',
                 Rule::in([
@@ -148,24 +115,15 @@ class ResidentController extends Controller
                     Resident::STATUS_NONAKTIF,
                 ]),
             ],
-
-            'ikut_arisan' => [
-                'sometimes',
-                'boolean',
-            ],
-
+            'ikut_arisan' => ['sometimes', 'boolean'],
             'user_id' => [
                 'nullable',
                 'exists:pengguna,id',
-                Rule::unique('residents', 'user_id')
-                    ->ignore($resident?->id),
+                Rule::unique('residents', 'user_id')->ignore($resident?->id),
             ],
         ];
     }
 
-    /**
-     * Pesan validasi.
-     */
     private function pesan(): array
     {
         return [
@@ -180,9 +138,6 @@ class ResidentController extends Controller
         ];
     }
 
-    /**
-     * Nama atribut untuk pesan validasi.
-     */
     private function atribut(): array
     {
         return [
@@ -196,12 +151,8 @@ class ResidentController extends Controller
         ];
     }
 
-    /**
-     * Mengambil daftar akun yang tersedia.
-     */
     private function daftarAkun()
     {
-        return User::orderBy('name')
-            ->get(['id', 'name', 'email']);
+        return User::orderBy('name')->get(['id', 'name', 'email']);
     }
 }
