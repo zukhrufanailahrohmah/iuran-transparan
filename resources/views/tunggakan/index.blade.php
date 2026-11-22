@@ -39,6 +39,10 @@
             </div>
         </form>
 
+        <div>
+            <x-link-button :href="route('tunggakan.pdf', array_filter(['periode' => $periode, 'jenis' => $jenisId]))">Unduh PDF</x-link-button>
+        </div>
+
         <div class="grid gap-4 sm:grid-cols-2">
             <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5">
                 <p class="text-sm text-slate-500">Jumlah penunggak ({{ $label }})</p>

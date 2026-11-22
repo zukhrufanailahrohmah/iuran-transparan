@@ -128,6 +128,7 @@
         </div>
 
         <div class="flex flex-wrap gap-3">
+            <x-link-button :href="route('laporan.bulanan.pdf', ['periode' => $laporan['periode']])">Unduh PDF</x-link-button>
             @if ($bendahara)
                 <a href="{{ route('tunggakan.index', ['periode' => $laporan['periode']]) }}" class="text-sm text-indigo-600 underline">Lihat detail tunggakan</a>
                 <a href="{{ route('riwayat.index', ['periode' => $laporan['periode']]) }}" class="text-sm text-indigo-600 underline">Lihat riwayat transaksi bulan ini</a>

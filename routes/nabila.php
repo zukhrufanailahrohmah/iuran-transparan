@@ -19,6 +19,7 @@ Route::middleware(['auth', 'peran:bendahara'])->group(function () {
         ->whereNumber('expense')->name('pengeluaran.batalkan');
 
     Route::get('/tunggakan', [TunggakanController::class, 'index'])->name('tunggakan.index');
+    Route::get('/tunggakan/pdf', [TunggakanController::class, 'pdf'])->name('tunggakan.pdf');
     Route::get('/riwayat', [RiwayatController::class, 'index'])->name('riwayat.index');
 });
 
@@ -28,4 +29,5 @@ Route::middleware('auth')->group(function () {
     Route::get('/pengeluaran/{expense}', [ExpenseController::class, 'show'])
         ->whereNumber('expense')->name('pengeluaran.show');
     Route::get('/laporan/bulanan', [LaporanController::class, 'bulanan'])->name('laporan.bulanan');
+    Route::get('/laporan/bulanan/pdf', [LaporanController::class, 'bulananPdf'])->name('laporan.bulanan.pdf');
 });
