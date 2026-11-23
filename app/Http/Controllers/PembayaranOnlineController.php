@@ -53,7 +53,13 @@ class PembayaranOnlineController extends Controller
             ->first();
 
         if ($payment) {
-            $payment->update(['metode' => $data['metode']]);
+            if ($payment->metode !== $data['metode']) {
+                $payment->update([
+                    'metode'     => $data['metode'],
+                    'order_id'   => $gateway->buatOrderId($payment),
+                    'snap_token' => null,
+                ]);
+            }
         } else {
             $payment = Payment::create([
                 'resident_id'          => $resident->id,
@@ -74,9 +80,25 @@ class PembayaranOnlineController extends Controller
         $this->pastikanMilik($request, $payment);
         $payment->load('contributionType');
 
+        $snapToken = null;
+        $error = null;
+
+        if (! $gateway->simulasi() && $payment->status === 'pending') {
+            try {
+                $snapToken = $gateway->buatSnapToken($payment);
+            } catch (\Throwable $e) {
+                report($e);
+                $error = 'Pembayaran Midtrans belum bisa disiapkan. Coba lagi sebentar.';
+            }
+        }
+
         return view('pembayaran.online-bayar', [
-            'payment'  => $payment,
-            'simulasi' => $gateway->simulasi(),
+            'payment'   => $payment,
+            'simulasi'  => $gateway->simulasi(),
+            'snapToken' => $snapToken,
+            'clientKey' => config('payment.client_key'),
+            'snapJs'    => config('payment.snap_js'),
+            'error'     => $error,
         ]);
     }
 
@@ -102,9 +124,18 @@ class PembayaranOnlineController extends Controller
     public function cekStatus(Request $request, Payment $payment, PaymentGateway $gateway)
     {
         $this->pastikanMilik($request, $payment);
-        $payment = $gateway->cekStatus($payment);
 
-        return back()->with('success', 'Status terbaru: '.$payment->status);
+        $hasil = $gateway->cekStatus($payment);
+        $payment->refresh();
+
+        $pesan = match ($hasil) {
+            'belum_dibayar'     => 'Belum ada pembayaran yang tercatat di Midtrans.',
+            'gagal_menghubungi' => 'Belum bisa menghubungi Midtrans. Coba lagi sebentar.',
+            'signature', 'jumlah', 'tidak_ditemukan' => 'Data dari Midtrans tidak valid dan diabaikan.',
+            default             => 'Status terbaru: '.$payment->status,
+        };
+
+        return back()->with('success', $pesan);
     }
 
     private function pastikanMilik(Request $request, Payment $payment): void

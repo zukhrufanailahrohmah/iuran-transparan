@@ -4,6 +4,8 @@ namespace App\Services;
 
 use App\Models\Payment;
 use Illuminate\Support\Str;
+use Illuminate\Support\Facades\Http;
+use RuntimeException;
 
 class PaymentGateway
 {
@@ -100,8 +102,76 @@ class PaymentGateway
     }
 
     // Mode simulasi: status sudah ada di database. Midtrans menyusul di tahap 2.
-    public function cekStatus(Payment $payment): Payment
+    public function buatSnapToken(Payment $payment): string
     {
-        return $payment->fresh();
+        if ($payment->snap_token) {
+            return $payment->snap_token;
+        }
+
+        $payment->loadMissing(['resident', 'contributionType']);
+
+        $payload = [
+            'transaction_details' => [
+                'order_id'     => $payment->order_id,
+                'gross_amount' => (int) $payment->jumlah,
+            ],
+            'item_details' => [[
+                'id'       => 'IURAN-'.$payment->contribution_type_id,
+                'price'    => (int) $payment->jumlah,
+                'quantity' => 1,
+                'name'     => Str::limit($payment->contributionType->nama.' '.$payment->periode, 50, ''),
+            ]],
+            'customer_details' => [
+                'first_name' => Str::limit($payment->resident->nama, 50, ''),
+            ],
+        ];
+
+        $enabled = config('payment.enabled_payments')[$payment->metode] ?? [];
+        if ($enabled) {
+            $payload['enabled_payments'] = $enabled;
+        }
+
+        $res = Http::withBasicAuth(config('payment.server_key'), '')
+            ->acceptJson()
+            ->timeout(15)
+            ->post(config('payment.snap_url'), $payload);
+
+        if (! $res->successful() || ! $res->json('token')) {
+            throw new RuntimeException('Midtrans menolak transaksi (HTTP '.$res->status().'): '.$res->body());
+        }
+
+        $payment->update(['snap_token' => $res->json('token')]);
+
+        return $res->json('token');
+    }
+
+    // Tanya langsung ke Midtrans, lalu proses lewat aturan yang sama dengan notifikasi.
+    public function cekStatus(Payment $payment): string
+    {
+        if ($this->simulasi() || ! $payment->order_id) {
+            return 'simulasi';
+        }
+
+        try {
+            $res = Http::withBasicAuth(config('payment.server_key'), '')
+                ->acceptJson()
+                ->timeout(15)
+                ->get(config('payment.api_url').'/v2/'.$payment->order_id.'/status');
+        } catch (\Throwable $e) {
+            return 'gagal_menghubungi';
+        }
+
+        $data = $res->json();
+
+        // Transaksi Snap yang belum dibayar bisa dijawab 404 (HTTP atau di dalam body).
+        if ($res->status() === 404 || (is_array($data) && ($data['status_code'] ?? null) === '404')) {
+            return 'belum_dibayar';
+        }
+
+        if (! $res->successful() || ! is_array($data)) {
+            return 'gagal_menghubungi';
+        }
+
+        return $this->terapkanNotifikasi($data);
     }
 }

@@ -11,6 +11,7 @@ use Tests\TestCase;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Storage;
 use App\Services\PaymentGateway;
+use Illuminate\Support\Facades\Http;
 
 class AniTest extends TestCase
 {
@@ -413,6 +414,7 @@ class AniTest extends TestCase
     {
     parent::setUp();
     config(['payment.driver' => 'simulasi', 'payment.server_key' => 'kunci-tes']);
+            Http::preventStrayRequests();
     }
 
     private function notifikasi(Payment $p, string $status = 'settlement', ?string $signature = null, ?string $gross = null): array
@@ -568,6 +570,77 @@ class AniTest extends TestCase
         $this->actingAs($user)
             ->post(route('pembayaran.online.simulasi', $p), ['hasil' => 'berhasil'])
             ->assertNotFound();
+
+        $this->assertDatabaseHas('payments', ['id' => $p->id, 'status' => 'pending']);
+    }
+
+        public function test_m1_halaman_bayar_membuat_snap_token_saat_driver_midtrans(): void
+    {
+        config(['payment.driver' => 'midtrans', 'payment.client_key' => 'SB-Mid-client-tes']);
+        Http::fake(['app.sandbox.midtrans.com/*' => Http::response(['token' => 'tok-123', 'redirect_url' => 'https://contoh'], 201)]);
+
+        $user = User::factory()->create(['peran' => 'warga']);
+        $resident = Resident::factory()->create(['user_id' => $user->id]);
+        $p = $this->paymentPending(['resident_id' => $resident->id, 'metode' => 'qris']);
+
+        $this->actingAs($user)->get(route('pembayaran.online.bayar', $p))
+            ->assertOk()
+            ->assertSee('tok-123');
+
+        $this->assertDatabaseHas('payments', ['id' => $p->id, 'snap_token' => 'tok-123']);
+    }
+
+    public function test_m2_cek_status_settlement_jadi_menunggu_verifikasi(): void
+    {
+        config(['payment.driver' => 'midtrans']);
+        $user = User::factory()->create(['peran' => 'warga']);
+        $resident = Resident::factory()->create(['user_id' => $user->id]);
+        $p = $this->paymentPending(['resident_id' => $resident->id, 'metode' => 'bank']);
+        $gross = '50000.00';
+
+        Http::fake(['api.sandbox.midtrans.com/*' => Http::response([
+            'order_id'           => $p->order_id,
+            'status_code'        => '200',
+            'gross_amount'       => $gross,
+            'transaction_status' => 'settlement',
+            'signature_key'      => app(PaymentGateway::class)->signature($p->order_id, '200', $gross),
+        ], 200)]);
+
+        $this->actingAs($user)->post(route('pembayaran.online.cek', $p))->assertRedirect();
+
+        $this->assertDatabaseHas('payments', ['id' => $p->id, 'status' => 'menunggu_verifikasi']);
+    }
+
+    public function test_m3_cek_status_404_berarti_belum_dibayar_status_tetap_pending(): void
+    {
+        config(['payment.driver' => 'midtrans']);
+        $user = User::factory()->create(['peran' => 'warga']);
+        $resident = Resident::factory()->create(['user_id' => $user->id]);
+        $p = $this->paymentPending(['resident_id' => $resident->id]);
+
+        Http::fake(['api.sandbox.midtrans.com/*' => Http::response(['status_code' => '404', 'status_message' => 'Transaction doesn\'t exist.'], 200)]);
+
+        $this->actingAs($user)->post(route('pembayaran.online.cek', $p))->assertRedirect();
+
+        $this->assertDatabaseHas('payments', ['id' => $p->id, 'status' => 'pending']);
+    }
+
+    public function test_m4_cek_status_dengan_signature_palsu_diabaikan(): void
+    {
+        config(['payment.driver' => 'midtrans']);
+        $user = User::factory()->create(['peran' => 'warga']);
+        $resident = Resident::factory()->create(['user_id' => $user->id]);
+        $p = $this->paymentPending(['resident_id' => $resident->id]);
+
+        Http::fake(['api.sandbox.midtrans.com/*' => Http::response([
+            'order_id'           => $p->order_id,
+            'status_code'        => '200',
+            'gross_amount'       => '50000.00',
+            'transaction_status' => 'settlement',
+            'signature_key'      => 'signature-palsu',
+        ], 200)]);
+
+        $this->actingAs($user)->post(route('pembayaran.online.cek', $p))->assertRedirect();
 
         $this->assertDatabaseHas('payments', ['id' => $p->id, 'status' => 'pending']);
     }

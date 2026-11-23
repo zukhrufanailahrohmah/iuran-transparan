@@ -46,7 +46,26 @@
                         </form>
                     </div>
                 </div>
+                </div>
+            @else
+                @if ($error)
+                    <div class="mt-6 p-3 rounded bg-red-100 text-red-800">{{ $error }}</div>
+                @elseif ($snapToken)
+                    <button type="button" id="bayar-midtrans" class="mt-6 px-4 py-2 rounded bg-indigo-600 text-white">Bayar sekarang</button>
+                    <script src="{{ $snapJs }}" data-client-key="{{ $clientKey }}"></script>
+                    <script>
+                        document.getElementById('bayar-midtrans').addEventListener('click', function () {
+                            window.snap.pay(@js($snapToken), {
+                                onSuccess: function () { window.location.reload(); },
+                                onPending: function () { window.location.reload(); },
+                                onError:   function () { window.location.reload(); }
+                            });
+                        });
+                    </script>
+                @endif
             @endif
+
+            <form method="POST" action="{{ route('pembayaran.online.cek', $payment) }}" class="mt-4">
 
             <form method="POST" action="{{ route('pembayaran.online.cek', $payment) }}" class="mt-4">
                 @csrf
