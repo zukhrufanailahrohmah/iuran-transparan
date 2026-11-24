@@ -149,9 +149,9 @@
                     </a>
 
                     <!-- RIWAYAT PEMBAYARAN -->
-                    <a href="{{ route('pembayaran.saya') }}"
-                       class="flex items-center gap-3 px-4 py-3 rounded-lg text-slate-300 hover:bg-slate-800 hover:text-white transition">
-
+                    <a href="{{ route('pembayaran.riwayat') }}"
+                       class="flex items-center gap-3 px-4 py-3 rounded-lg transition
+                       {{ request()->routeIs('pembayaran.riwayat') ? 'bg-blue-600 text-white' : 'text-slate-300 hover:bg-slate-800 hover:text-white' }}">
                         <span>💳</span>
                         <span>Riwayat Pembayaran</span>
                     </a>
