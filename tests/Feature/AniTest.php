@@ -232,6 +232,27 @@ class AniTest extends TestCase
         ->assertSee('menunggu verifikasi bendahara');   
     }
 
+    public function test_s2_riwayat_pembayaran_hanya_menampilkan_pembayaran_sendiri(): void
+    {
+        $user = User::factory()->create(['peran' => 'warga']);
+        $resident = Resident::factory()->create(['user_id' => $user->id]);
+
+        Payment::factory()->create([
+            'resident_id' => $resident->id,
+            'jumlah' => 12345,
+        ]);
+
+        Payment::factory()->create([
+            'jumlah' => 77777,
+        ]);
+
+        $this->actingAs($user)
+            ->get(route('pembayaran.riwayat'))
+            ->assertOk()
+            ->assertSee('12.345')
+            ->assertDontSee('77.777');
+    }
+    
     public function test_s3_bendahara_tidak_bisa_membuka_iuran_saya(): void
     {
     $admin = User::factory()->create(['peran' => 'bendahara']);
