@@ -102,33 +102,35 @@ class PembayaranController extends Controller
 
     public function saya(Request $request)
     {
-    $resident = Resident::where('user_id', $request->user()->id)->first();
-    $periode = now()->format('Y-m');
+        $resident = Resident::where('user_id', $request->user()->id)->first();
+        $periode = now()->format('Y-m');
 
-    $paymentsBulanIni = $resident
-        ? Payment::where('resident_id', $resident->id)->where('periode', $periode)->get()
-        : collect();
+        $paymentsBulanIni = $resident
+            ? Payment::where('resident_id', $resident->id)->where('periode', $periode)->get()
+            : collect();
 
-    // Satu baris per iuran aktif: pilih lunas dulu, lalu menunggu verifikasi, lalu yang terbaru.
-    $statusPerIuran = ContributionType::aktif()->orderBy('nama')->get()
-        ->map(function ($iuran) use ($paymentsBulanIni) {
-            $milik = $paymentsBulanIni->where('contribution_type_id', $iuran->id);
-            $dipilih = $milik->firstWhere('status', 'lunas')
-                ?? $milik->firstWhere('status', 'menunggu_verifikasi')
-                ?? $milik->sortByDesc('id')->first();
+        // Satu baris per iuran aktif: pilih lunas dulu, lalu menunggu verifikasi, lalu yang terbaru.
+        $statusPerIuran = ContributionType::aktif()->orderBy('nama')->get()
+            ->map(function ($iuran) use ($paymentsBulanIni) {
+                $milik = $paymentsBulanIni->where('contribution_type_id', $iuran->id);
+                $dipilih = $milik->firstWhere('status', 'lunas')
+                    ?? $milik->firstWhere('status', 'menunggu_verifikasi')
+                    ?? $milik->sortByDesc('id')->first();
 
-            return ['iuran' => $iuran, 'payment' => $dipilih];
-        });
+                return ['iuran' => $iuran, 'payment' => $dipilih];
+            });
 
-    $riwayat = $resident
-        ? Payment::with('contributionType')->where('resident_id', $resident->id)->latest()->paginate(10)
-        : null;
+        return view('pembayaran.saya', compact('resident', 'periode', 'statusPerIuran'));
+    }
 
-    return view('pembayaran.saya', [
-        'resident'       => $resident,
-        'periode'        => $periode,
-        'statusPerIuran' => $statusPerIuran,
-        'riwayat'        => $riwayat,
-    ]);
+    public function riwayat(Request $request)
+    {
+        $resident = Resident::where('user_id', $request->user()->id)->first();
+
+        $riwayat = $resident
+            ? Payment::with('contributionType')->where('resident_id', $resident->id)->latest()->paginate(10)
+            : null;
+
+        return view('pembayaran.riwayat', compact('resident', 'riwayat'));
     }
 }

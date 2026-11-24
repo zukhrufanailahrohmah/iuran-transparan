@@ -232,20 +232,6 @@ class AniTest extends TestCase
         ->assertSee('menunggu verifikasi bendahara');   
     }
 
-    public function test_s2_iuran_saya_hanya_menampilkan_pembayaran_sendiri(): void
-    {
-    $user = User::factory()->create(['peran' => 'warga']);
-    $resident = Resident::factory()->create(['user_id' => $user->id]);
-    Payment::factory()->create(['resident_id' => $resident->id, 'jumlah' => 12345]);
-    Payment::factory()->create(['jumlah' => 77777]); // milik warga lain
-
-    $this->actingAs($user)
-        ->get(route('pembayaran.saya'))
-        ->assertOk()
-        ->assertSee('12.345')
-        ->assertDontSee('77.777');
-    }
-
     public function test_s3_bendahara_tidak_bisa_membuka_iuran_saya(): void
     {
     $admin = User::factory()->create(['peran' => 'bendahara']);
@@ -643,5 +629,26 @@ class AniTest extends TestCase
         $this->actingAs($user)->post(route('pembayaran.online.cek', $p))->assertRedirect();
 
         $this->assertDatabaseHas('payments', ['id' => $p->id, 'status' => 'pending']);
+    }
+
+    public function test_s2_riwayat_hanya_menampilkan_pembayaran_sendiri(): void
+    {
+        $user = User::factory()->create(['peran' => 'warga']);
+        $resident = Resident::factory()->create(['user_id' => $user->id]);
+        Payment::factory()->create(['resident_id' => $resident->id, 'jumlah' => 12345]);
+        Payment::factory()->create(['jumlah' => 77777]); // milik warga lain
+
+        $this->actingAs($user)
+            ->get(route('pembayaran.riwayat'))
+            ->assertOk()
+            ->assertSee('12.345')
+            ->assertDontSee('77.777');
+    }
+
+        public function test_s4_bendahara_tidak_bisa_membuka_riwayat_warga(): void
+    {
+        $admin = User::factory()->create(['peran' => 'bendahara']);
+
+        $this->actingAs($admin)->get(route('pembayaran.riwayat'))->assertForbidden();
     }
 }

@@ -35,6 +35,7 @@ Route::middleware(['auth', 'peran:warga'])->group(function () {
     Route::get('/iuran-saya/online/{payment}', [PembayaranOnlineController::class, 'bayar'])->whereNumber('payment')->name('pembayaran.online.bayar');
     Route::post('/iuran-saya/online/{payment}/simulasi', [PembayaranOnlineController::class, 'simulasi'])->whereNumber('payment')->name('pembayaran.online.simulasi');
     Route::post('/iuran-saya/online/{payment}/cek', [PembayaranOnlineController::class, 'cekStatus'])->whereNumber('payment')->name('pembayaran.online.cek');
+    Route::get('/iuran-saya/riwayat', [PembayaranController::class, 'riwayat'])->name('pembayaran.riwayat');
 });
 
 // 3. Semua yang sudah login (bendahara dan warga); pembatasan di controller

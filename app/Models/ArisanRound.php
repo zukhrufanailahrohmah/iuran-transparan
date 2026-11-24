@@ -1,0 +1,108 @@
+<?php
+
+namespace App\Models;
+
+use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Collection;
+use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
+
+/**
+ * Putaran arisan. Satu putaran = satu kali pengumpulan setoran dan satu undian.
+ */
+class ArisanRound extends Model
+{
+    use HasFactory;
+
+    public const STATUS_BERJALAN = 'berjalan';
+    public const STATUS_SELESAI = 'selesai';
+
+    protected $fillable = [
+        'nomor', 'tanggal', 'nominal', 'status', 'pemenang_id', 'diundi_pada',
+    ];
+
+    protected function casts(): array
+    {
+        return [
+            'tanggal'     => 'date',
+            'diundi_pada' => 'datetime',
+        ];
+    }
+
+    public function payments(): HasMany
+    {
+        return $this->hasMany(ArisanPayment::class);
+    }
+
+    public function pemenang(): BelongsTo
+    {
+        return $this->belongsTo(Resident::class, 'pemenang_id');
+    }
+
+    public function isBerjalan(): bool
+    {
+        return $this->status === self::STATUS_BERJALAN;
+    }
+
+    public function isSelesai(): bool
+    {
+        return $this->status === self::STATUS_SELESAI;
+    }
+
+    /**
+     * Peserta arisan: warga aktif yang ditandai ikut arisan oleh Naila.
+     */
+    public static function queryPeserta(): Builder
+    {
+        return Resident::aktif()->where('ikut_arisan', true);
+    }
+
+    /**
+     * ID peserta yang setorannya sudah lunas pada putaran ini.
+     */
+    private function idSudahSetor(): array
+    {
+        return $this->payments()
+            ->where('status', ArisanPayment::STATUS_LUNAS)
+            ->pluck('resident_id')
+            ->all();
+    }
+
+    /**
+     * Peserta yang setorannya sudah lunas pada putaran ini.
+     */
+    public function pesertaSudahSetor(): Collection
+    {
+        return self::queryPeserta()
+            ->whereIn('id', $this->idSudahSetor())
+            ->orderBy('nama')
+            ->get();
+    }
+
+    /**
+     * Peserta yang belum punya setoran lunas pada putaran ini.
+     */
+    public function pesertaBelumSetor(): Collection
+    {
+        return self::queryPeserta()
+            ->whereNotIn('id', $this->idSudahSetor())
+            ->orderBy('nama')
+            ->get();
+    }
+
+    /**
+     * Peserta yang boleh ikut diundi: sudah setor lunas dan belum pernah menang.
+     */
+    public function kandidatUndian(): Collection
+    {
+        $sudahMenang = self::whereNotNull('pemenang_id')->pluck('pemenang_id')->all();
+
+        return self::queryPeserta()
+            ->whereIn('id', $this->idSudahSetor())
+            ->whereNotIn('id', $sudahMenang)
+            ->orderBy('nama')
+            ->get();
+    }
+}
