@@ -51,8 +51,8 @@ class StoreSetoranTransferRequest extends FormRequest
                 return;
             }
 
-            if (! ArisanRound::queryPeserta()->whereKey($warga->id)->exists()) {
-                $v->errors()->add('bukti_transfer', 'Kamu belum terdaftar sebagai peserta arisan.');
+            if (! $round->period->queryPeserta()->whereKey($warga->id)->exists()) {
+                $v->errors()->add('bukti_transfer', 'Kamu belum terdaftar sebagai peserta arisan pada periode ini.');
                 return;
             }
 

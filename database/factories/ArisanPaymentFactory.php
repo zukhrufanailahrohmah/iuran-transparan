@@ -16,7 +16,7 @@ class ArisanPaymentFactory extends Factory
     {
         return [
             'arisan_round_id' => ArisanRound::factory(),
-            'resident_id'     => Resident::factory()->state(['ikut_arisan' => true]),
+            'resident_id'     => Resident::factory(),
             'jumlah'          => 50000,
             'metode'          => 'tunai',
             'status'          => ArisanPayment::STATUS_LUNAS,

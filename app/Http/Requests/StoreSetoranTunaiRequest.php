@@ -44,9 +44,9 @@ class StoreSetoranTunaiRequest extends FormRequest
                 return;
             }
 
-            $peserta = ArisanRound::queryPeserta()->find($this->resident_id);
+            $peserta = $round->period->queryPeserta()->find($this->resident_id);
             if (! $peserta) {
-                $v->errors()->add('resident_id', 'Warga ini bukan peserta arisan yang aktif.');
+                $v->errors()->add('resident_id', 'Warga ini bukan peserta arisan yang aktif pada periode ini.');
                 return;
             }
 

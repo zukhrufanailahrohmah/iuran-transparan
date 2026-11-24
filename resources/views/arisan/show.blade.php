@@ -2,12 +2,10 @@
     <div class="max-w-5xl mx-auto p-6 space-y-6">
         <div class="flex flex-wrap items-center justify-between gap-3">
             <h1 class="text-xl font-semibold">Putaran Arisan #{{ $round->nomor }}</h1>
-            @if ($bendahara)
-                <a href="{{ route('arisan.index') }}" class="px-4 py-2 rounded border">Kembali</a>
-            @else
-                <a href="{{ route('arisan.saya') }}" class="px-4 py-2 rounded border">Kembali</a>
-            @endif
+            <a href="{{ $bendahara ? route('arisan.index') : route('arisan.saya') }}" class="px-4 py-2 rounded border">Kembali</a>
         </div>
+
+        @include('arisan._tabs')
 
         @if (session('success'))
             <div class="p-3 rounded bg-green-100 text-green-800">{{ session('success') }}</div>
@@ -18,6 +16,9 @@
 
         {{-- Ringkasan putaran --}}
         <dl class="grid grid-cols-3 gap-y-2 text-sm rounded-lg bg-white p-4 shadow-sm">
+            <dt class="text-gray-500">Periode</dt>
+            <dd class="col-span-2">{{ $round->period->nama }}</dd>
+
             <dt class="text-gray-500">Tanggal</dt>
             <dd class="col-span-2">{{ $round->tanggal->format('d M Y') }}</dd>
 
@@ -36,6 +37,8 @@
                 @if ($round->pemenang)
                     {{ $round->pemenang->nama }}
                     <span class="text-gray-500 font-normal">(diundi {{ $round->diundi_pada?->format('d M Y H:i') }})</span>
+                @elseif ($round->tanpaUndian())
+                    <span class="text-gray-500 font-normal">Putaran ditutup tanpa undian</span>
                 @else
                     Belum diundi
                 @endif
@@ -45,9 +48,222 @@
             <dd class="col-span-2">{{ $sudahSetor->count() }} dari {{ $sudahSetor->count() + $belumSetor->count() }} peserta</dd>
         </dl>
 
-        {{-- Aksi bendahara --}}
-        @if ($bendahara && $round->isBerjalan())
-            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+        {{-- Undian: roda putar (sisi bendahara, putaran masih berjalan) --}}
+        @if ($round->isBerjalan())
+            <style>
+                @@keyframes roda-konfeti { 0% { transform: translateY(-20px) rotate(0deg); opacity: 1; } 100% { transform: translateY(420px) rotate(540deg); opacity: 0; } }
+                @@keyframes roda-muncul { 0% { transform: scale(.85); opacity: 0; } 100% { transform: scale(1); opacity: 1; } }
+            </style>
+
+            <div class="rounded-lg bg-white p-4 shadow-sm">
+                <h2 class="font-medium mb-1">Undian pemenang</h2>
+                <p class="text-sm text-gray-600 mb-4">
+                    Yang ikut diundi: peserta yang sudah setor lunas dan belum pernah menang di periode ini.
+                    Saat ini ada <strong>{{ $kandidat->count() }}</strong> peserta yang memenuhi syarat.
+                </p>
+
+                @if ($bendahara)
+                    @if ($kandidat->isEmpty())
+                        <p class="text-sm text-gray-500">Roda akan muncul setelah ada peserta yang setorannya lunas.</p>
+                    @else
+                        <div id="roda-wrap" class="relative mx-auto flex flex-col items-center gap-4 overflow-hidden" style="max-width: 380px;">
+                            <div class="relative w-full" style="max-width: 360px;">
+                                {{-- Penunjuk di atas roda --}}
+                                <div style="position:absolute; left:50%; top:-6px; transform:translateX(-50%); z-index:10; width:0; height:0; border-left:14px solid transparent; border-right:14px solid transparent; border-top:26px solid #dc2626; filter:drop-shadow(0 2px 2px rgba(0,0,0,.35));"></div>
+                                <canvas id="roda" width="720" height="720"
+                                        data-peserta="{{ json_encode($kandidatData) }}"
+                                        data-url="{{ route('arisan.undi', $round) }}"
+                                        style="width:100%; height:auto; display:block;"></canvas>
+                            </div>
+
+                            <button type="button" id="btn-putar" class="px-6 py-3 rounded-full bg-green-600 text-white font-semibold shadow hover:bg-green-700 disabled:opacity-50">
+                                Putar roda
+                            </button>
+                            <p class="text-xs text-gray-500 text-center">Hasil undian tersimpan permanen dan tidak bisa diulang.</p>
+
+                            <div id="pesan-undian" class="hidden w-full rounded bg-red-100 p-3 text-sm text-red-800"></div>
+
+                            <div id="hasil-undian" class="hidden w-full rounded-lg bg-green-50 border border-green-300 p-4 text-center" style="animation: roda-muncul .5s ease-out;">
+                                <p class="text-sm text-green-700">Pemenang putaran #{{ $round->nomor }}</p>
+                                <p id="nama-pemenang" class="text-2xl font-bold text-green-800"></p>
+                                <a href="{{ route('arisan.show', $round) }}" class="mt-3 inline-block px-4 py-2 rounded bg-green-600 text-white text-sm">Lihat hasil lengkap</a>
+                            </div>
+                        </div>
+
+                        <noscript>
+                            <form method="POST" action="{{ route('arisan.undi', $round) }}" class="mt-3">
+                                @csrf
+                                <button type="submit" class="px-4 py-2 rounded bg-green-600 text-white">Undi pemenang</button>
+                            </form>
+                        </noscript>
+
+                        <script>
+                            (function () {
+                                var canvas = document.getElementById('roda');
+                                if (!canvas) { return; }
+
+                                var ctx = canvas.getContext('2d');
+                                var tombol = document.getElementById('btn-putar');
+                                var kotakPesan = document.getElementById('pesan-undian');
+                                var kotakHasil = document.getElementById('hasil-undian');
+                                var wrap = document.getElementById('roda-wrap');
+                                var peserta = JSON.parse(canvas.getAttribute('data-peserta'));
+                                var url = canvas.getAttribute('data-url');
+                                var warna = ['#2563eb', '#16a34a', '#f59e0b', '#dc2626', '#7c3aed', '#0891b2', '#db2777', '#65a30d'];
+                                var sudut = 0;
+                                var berputar = false;
+
+                                function gambar() {
+                                    var w = canvas.width, c = w / 2, r = c - 10, n = peserta.length;
+                                    ctx.clearRect(0, 0, w, w);
+                                    if (n === 0) { return; }
+                                    var seg = (2 * Math.PI) / n;
+
+                                    for (var i = 0; i < n; i++) {
+                                        var a0 = sudut + i * seg;
+                                        ctx.beginPath();
+                                        ctx.moveTo(c, c);
+                                        ctx.arc(c, c, r, a0, a0 + seg);
+                                        ctx.closePath();
+                                        ctx.fillStyle = warna[i % warna.length];
+                                        ctx.fill();
+                                        ctx.strokeStyle = '#ffffff';
+                                        ctx.lineWidth = 4;
+                                        ctx.stroke();
+
+                                        ctx.save();
+                                        ctx.translate(c, c);
+                                        ctx.rotate(a0 + seg / 2);
+                                        ctx.textAlign = 'right';
+                                        ctx.textBaseline = 'middle';
+                                        ctx.fillStyle = '#ffffff';
+                                        ctx.font = 'bold ' + Math.max(16, Math.min(34, r * seg * 0.38)) + 'px sans-serif';
+                                        var nama = peserta[i].nama;
+                                        if (nama.length > 15) { nama = nama.slice(0, 14) + '...'; }
+                                        ctx.fillText(nama, r - 22, 0);
+                                        ctx.restore();
+                                    }
+
+                                    ctx.beginPath();
+                                    ctx.arc(c, c, 34, 0, 2 * Math.PI);
+                                    ctx.fillStyle = '#ffffff';
+                                    ctx.fill();
+                                    ctx.strokeStyle = '#cbd5e1';
+                                    ctx.lineWidth = 6;
+                                    ctx.stroke();
+                                }
+
+                                function tampilPesan(teks) {
+                                    kotakPesan.textContent = teks;
+                                    kotakPesan.classList.remove('hidden');
+                                }
+
+                                function konfeti() {
+                                    var warnaKonfeti = ['#f59e0b', '#2563eb', '#16a34a', '#dc2626', '#7c3aed', '#db2777'];
+                                    for (var i = 0; i < 45; i++) {
+                                        var kepingan = document.createElement('span');
+                                        kepingan.style.cssText = 'position:absolute; top:0; width:9px; height:14px; pointer-events:none; z-index:20;'
+                                            + 'left:' + Math.random() * 100 + '%;'
+                                            + 'background:' + warnaKonfeti[i % warnaKonfeti.length] + ';'
+                                            + 'animation: roda-konfeti ' + (1.6 + Math.random() * 1.6) + 's ease-in ' + Math.random() * 0.6 + 's forwards;';
+                                        wrap.appendChild(kepingan);
+                                    }
+                                }
+
+                                // Animasi putar: berhenti dengan segmen pemenang tepat di bawah penunjuk (arah atas).
+                                function putarKe(indeks) {
+                                    var seg = (2 * Math.PI) / peserta.length;
+                                    var acak = (Math.random() - 0.5) * seg * 0.6;
+                                    var target = -Math.PI / 2 - (indeks + 0.5) * seg + acak;
+                                    var mulai = sudut;
+                                    var selisih = ((target - mulai) % (2 * Math.PI) + 2 * Math.PI) % (2 * Math.PI) + 2 * Math.PI * 6;
+                                    var durasi = 6500;
+                                    var t0 = null;
+
+                                    function langkah(t) {
+                                        if (t0 === null) { t0 = t; }
+                                        var p = Math.min((t - t0) / durasi, 1);
+                                        var ease = 1 - Math.pow(1 - p, 4);
+                                        sudut = mulai + selisih * ease;
+                                        gambar();
+                                        if (p < 1) {
+                                            requestAnimationFrame(langkah);
+                                        } else {
+                                            selesai();
+                                        }
+                                    }
+                                    requestAnimationFrame(langkah);
+                                }
+
+                                var pemenangTerpilih = null;
+
+                                function selesai() {
+                                    document.getElementById('nama-pemenang').textContent = pemenangTerpilih.nama;
+                                    kotakHasil.classList.remove('hidden');
+                                    konfeti();
+                                }
+
+                                tombol.addEventListener('click', function () {
+                                    if (berputar) { return; }
+                                    berputar = true;
+                                    tombol.disabled = true;
+                                    kotakPesan.classList.add('hidden');
+
+                                    fetch(url, {
+                                        method: 'POST',
+                                        headers: {
+                                            'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').getAttribute('content'),
+                                            'Accept': 'application/json',
+                                            'X-Requested-With': 'XMLHttpRequest'
+                                        }
+                                    })
+                                    .then(function (res) {
+                                        return res.json().then(function (data) { return { ok: res.ok, data: data }; });
+                                    })
+                                    .then(function (hasil) {
+                                        if (!hasil.ok) {
+                                            tampilPesan(hasil.data.pesan || 'Undian gagal. Muat ulang halaman lalu coba lagi.');
+                                            berputar = false;
+                                            tombol.disabled = false;
+                                            return;
+                                        }
+
+                                        // Server sudah menyimpan pemenang; roda hanya memperlihatkannya.
+                                        peserta = hasil.data.kandidat;
+                                        pemenangTerpilih = hasil.data.pemenang;
+                                        var indeks = 0;
+                                        for (var i = 0; i < peserta.length; i++) {
+                                            if (peserta[i].id === pemenangTerpilih.id) { indeks = i; }
+                                        }
+                                        gambar();
+                                        tombol.classList.add('hidden');
+                                        putarKe(indeks);
+                                    })
+                                    .catch(function () {
+                                        tampilPesan('Tidak bisa menghubungi server. Periksa koneksi lalu coba lagi.');
+                                        berputar = false;
+                                        tombol.disabled = false;
+                                    });
+                                });
+
+                                gambar();
+                            })();
+                        </script>
+                    @endif
+                @else
+                    <p class="text-sm text-gray-500">Undian dilakukan oleh bendahara. Hasilnya akan tampil di halaman ini.</p>
+                @endif
+
+                <div class="mt-4">
+                    <p class="text-sm font-medium mb-1">Daftar yang ikut diundi</p>
+                    <p class="text-sm text-gray-600">
+                        {{ $kandidat->isEmpty() ? 'Belum ada.' : $kandidat->pluck('nama')->join(', ') }}
+                    </p>
+                </div>
+            </div>
+
+            {{-- Aksi bendahara: catat setoran tunai --}}
+            @if ($bendahara)
                 <form method="POST" action="{{ route('arisan.setoran.tunai', $round) }}" class="rounded-lg bg-white p-4 shadow-sm space-y-3">
                     @csrf
                     <h2 class="font-medium">Catat setoran tunai</h2>
@@ -63,17 +279,12 @@
                     </div>
                     <button type="submit" class="px-4 py-2 rounded bg-indigo-600 text-white">Catat lunas</button>
                 </form>
-
-                <form method="POST" action="{{ route('arisan.undi', $round) }}" class="rounded-lg bg-white p-4 shadow-sm space-y-3"
-                      onsubmit="return confirm('Undi pemenang sekarang? Hasil undian tidak bisa diubah.');">
-                    @csrf
-                    <h2 class="font-medium">Undian</h2>
-                    <p class="text-sm text-gray-600">
-                        Yang ikut diundi: peserta yang sudah setor lunas dan belum pernah menang.
-                        Saat ini ada <strong>{{ $kandidat->count() }}</strong> peserta yang memenuhi syarat.
-                    </p>
-                    <button type="submit" class="px-4 py-2 rounded bg-green-600 text-white disabled:opacity-50" @disabled($kandidat->isEmpty())>Undi pemenang</button>
-                </form>
+            @endif
+        @elseif ($round->pemenang)
+            {{-- Putaran sudah diundi --}}
+            <div class="rounded-lg border border-green-300 bg-green-50 p-6 text-center" style="animation: roda-muncul .5s ease-out;">
+                <p class="text-sm text-green-700">Pemenang putaran #{{ $round->nomor }}</p>
+                <p class="text-2xl font-bold text-green-800">{{ $round->pemenang->nama }}</p>
             </div>
         @endif
 
