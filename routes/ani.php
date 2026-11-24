@@ -28,6 +28,8 @@ Route::middleware(['auth', 'peran:bendahara'])->group(function () {
 // 2. Hanya warga
 Route::middleware(['auth', 'peran:warga'])->group(function () {
     Route::get('/iuran-saya', [PembayaranController::class, 'saya'])->name('pembayaran.saya');
+    Route::get('/riwayat-pembayaran', [PembayaranController::class, 'riwayat'])
+    ->name('pembayaran.riwayat');
     Route::get('/iuran-saya/transfer/buat', [PembayaranController::class, 'createTransfer'])->name('pembayaran.create-transfer');
     Route::post('/iuran-saya/transfer', [PembayaranController::class, 'storeTransfer'])->name('pembayaran.store-transfer');
     Route::get('/iuran-saya/online/buat', [PembayaranOnlineController::class, 'create'])->name('pembayaran.online.buat');
