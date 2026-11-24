@@ -2,7 +2,6 @@
 
 namespace App\Models;
 
-use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
@@ -20,7 +19,7 @@ class ArisanRound extends Model
     public const STATUS_SELESAI = 'selesai';
 
     protected $fillable = [
-        'nomor', 'tanggal', 'nominal', 'status', 'pemenang_id', 'diundi_pada',
+        'arisan_period_id', 'nomor', 'tanggal', 'nominal', 'status', 'pemenang_id', 'diundi_pada',
     ];
 
     protected function casts(): array
@@ -29,6 +28,11 @@ class ArisanRound extends Model
             'tanggal'     => 'date',
             'diundi_pada' => 'datetime',
         ];
+    }
+
+    public function period(): BelongsTo
+    {
+        return $this->belongsTo(ArisanPeriod::class, 'arisan_period_id');
     }
 
     public function payments(): HasMany
@@ -52,11 +56,11 @@ class ArisanRound extends Model
     }
 
     /**
-     * Peserta arisan: warga aktif yang ditandai ikut arisan oleh Naila.
+     * Putaran yang ditutup bersama periodenya tanpa undian.
      */
-    public static function queryPeserta(): Builder
+    public function tanpaUndian(): bool
     {
-        return Resident::aktif()->where('ikut_arisan', true);
+        return $this->isSelesai() && $this->pemenang_id === null;
     }
 
     /**
@@ -75,7 +79,7 @@ class ArisanRound extends Model
      */
     public function pesertaSudahSetor(): Collection
     {
-        return self::queryPeserta()
+        return $this->period->queryPeserta()
             ->whereIn('id', $this->idSudahSetor())
             ->orderBy('nama')
             ->get();
@@ -86,20 +90,24 @@ class ArisanRound extends Model
      */
     public function pesertaBelumSetor(): Collection
     {
-        return self::queryPeserta()
+        return $this->period->queryPeserta()
             ->whereNotIn('id', $this->idSudahSetor())
             ->orderBy('nama')
             ->get();
     }
 
     /**
-     * Peserta yang boleh ikut diundi: sudah setor lunas dan belum pernah menang.
+     * Peserta yang boleh ikut diundi: sudah setor lunas dan belum pernah menang
+     * di periode yang sama. Pemenang periode lama boleh ikut lagi di periode baru.
      */
     public function kandidatUndian(): Collection
     {
-        $sudahMenang = self::whereNotNull('pemenang_id')->pluck('pemenang_id')->all();
+        $sudahMenang = self::where('arisan_period_id', $this->arisan_period_id)
+            ->whereNotNull('pemenang_id')
+            ->pluck('pemenang_id')
+            ->all();
 
-        return self::queryPeserta()
+        return $this->period->queryPeserta()
             ->whereIn('id', $this->idSudahSetor())
             ->whereNotIn('id', $sudahMenang)
             ->orderBy('nama')

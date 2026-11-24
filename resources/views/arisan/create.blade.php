@@ -1,6 +1,7 @@
 <x-app-layout>
-    <div class="max-w-xl mx-auto p-6">
-        <h1 class="text-xl font-semibold mb-4">Buat Putaran Arisan</h1>
+    <div class="max-w-xl mx-auto p-6 space-y-4">
+        <h1 class="text-xl font-semibold">Buat Putaran Arisan</h1>
+        <p class="text-sm text-gray-600">{{ $periode->nama }}</p>
 
         <form method="POST" action="{{ route('arisan.store') }}" class="space-y-4 rounded-lg bg-white p-6 shadow-sm">
             @csrf

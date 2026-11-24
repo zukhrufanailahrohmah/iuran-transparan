@@ -4,14 +4,17 @@ use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\Schema;
 
-// Tabel putaran arisan (Aghni).
+// Tabel putaran arisan (Aghni). Setiap putaran milik satu periode.
 return new class extends Migration
 {
     public function up(): void
     {
         Schema::create('arisan_rounds', function (Blueprint $table) {
             $table->id();
-            $table->unsignedInteger('nomor')->unique();
+            $table->foreignId('arisan_period_id')->constrained('arisan_periods');
+
+            // Nomor putaran dihitung per periode (periode baru mulai lagi dari 1).
+            $table->unsignedInteger('nomor');
             $table->date('tanggal');
             $table->unsignedInteger('nominal');
 
@@ -23,6 +26,8 @@ return new class extends Migration
             $table->timestamp('diundi_pada')->nullable();
 
             $table->timestamps();
+
+            $table->unique(['arisan_period_id', 'nomor']);
         });
     }
 

@@ -7,8 +7,10 @@ use App\Http\Requests\StoreSetoranTransferRequest;
 use App\Http\Requests\StoreSetoranTunaiRequest;
 use App\Http\Requests\TolakSetoranRequest;
 use App\Models\ArisanPayment;
+use App\Models\ArisanRegistration;
 use App\Models\ArisanRound;
 use App\Models\Resident;
+use App\Services\ArisanPeriodeService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 
@@ -19,38 +21,56 @@ class ArisanController extends Controller
     // ---------------------------------------------------------------
 
     /**
-     * Riwayat arisan: daftar putaran, pemenang, dan sisa putaran.
+     * Halaman utama arisan: periode berjalan, ringkasan, dan daftar putaran.
      */
-    public function index()
+    public function index(ArisanPeriodeService $service)
     {
-        $putaran = ArisanRound::with('pemenang')
-            ->withCount(['payments as setoran_lunas_count' => fn ($q) => $q->where('status', ArisanPayment::STATUS_LUNAS)])
-            ->orderByDesc('nomor')
-            ->paginate(10);
+        $periode = $service->aktif();
 
-        $jumlahPeserta = ArisanRound::queryPeserta()->count();
-        $sudahMenang = ArisanRound::whereNotNull('pemenang_id')->count();
+        $data = ['periode' => $periode];
 
-        return view('arisan.index', [
-            'putaran'       => $putaran,
-            'jumlahPeserta' => $jumlahPeserta,
-            'sudahMenang'   => $sudahMenang,
-            'sisaPutaran'   => max($jumlahPeserta - $sudahMenang, 0),
-        ]);
+        if ($periode) {
+            $jumlahPeserta = $periode->queryPeserta()->count();
+            $sudahMenang = $periode->rounds()->whereNotNull('pemenang_id')->count();
+
+            $data += [
+                'putaran' => $periode->rounds()
+                    ->with('pemenang')
+                    ->withCount(['payments as setoran_lunas_count' => fn ($q) => $q->where('status', ArisanPayment::STATUS_LUNAS)])
+                    ->orderByDesc('nomor')
+                    ->paginate(10),
+                'jumlahPeserta'  => $jumlahPeserta,
+                'jumlahMenunggu' => $periode->registrations()->where('status', ArisanRegistration::STATUS_MENUNGGU)->count(),
+                'sudahMenang'    => $sudahMenang,
+                'sisaPutaran'    => max($jumlahPeserta - $sudahMenang, 0),
+                'sisaHari'       => (int) round(today()->diffInDays($periode->tanggal_selesai, false)),
+            ];
+        }
+
+        return view('arisan.index', $data);
     }
 
-    public function create()
+    public function create(ArisanPeriodeService $service)
     {
+        $periode = $service->aktif();
+
+        if (! $periode) {
+            return redirect()->route('arisan.index')
+                ->with('error', 'Buka periode arisan dulu sebelum membuat putaran.');
+        }
+
         return view('arisan.create', [
-            'nomorBerikutnya' => (ArisanRound::max('nomor') ?? 0) + 1,
+            'periode'         => $periode,
+            'nomorBerikutnya' => ($periode->rounds()->max('nomor') ?? 0) + 1,
         ]);
     }
 
-    public function store(StorePutaranArisanRequest $request)
+    public function store(StorePutaranArisanRequest $request, ArisanPeriodeService $service)
     {
         $round = ArisanRound::create([
             ...$request->validated(),
-            'status' => ArisanRound::STATUS_BERJALAN,
+            'arisan_period_id' => $service->aktif()->id,
+            'status'           => ArisanRound::STATUS_BERJALAN,
         ]);
 
         return redirect()->route('arisan.show', $round)
@@ -113,10 +133,12 @@ class ArisanController extends Controller
     }
 
     /**
-     * Undian: acak satu pemenang dari peserta yang sudah setor lunas dan belum pernah menang.
-     * Satu putaran hanya boleh diundi sekali; hasilnya permanen.
+     * Undian: acak satu pemenang dari peserta yang sudah setor lunas dan belum pernah menang
+     * di periode ini. Satu putaran hanya boleh diundi sekali; hasilnya permanen.
+     *
+     * Dipanggil lewat roda putar (JSON). Server yang menentukan pemenang, roda hanya animasi.
      */
-    public function undi(ArisanRound $round)
+    public function undi(Request $request, ArisanRound $round)
     {
         $hasil = DB::transaction(function () use ($round) {
             // Ambil ulang putaran di dalam transaksi supaya klik ganda tidak lolos.
@@ -128,7 +150,7 @@ class ArisanController extends Controller
 
             $kandidat = $terkini->kandidatUndian();
             if ($kandidat->isEmpty()) {
-                return ['error' => 'Belum ada peserta yang memenuhi syarat undian (sudah setor lunas dan belum pernah menang).'];
+                return ['error' => 'Belum ada peserta yang memenuhi syarat undian (sudah setor lunas dan belum pernah menang di periode ini).'];
             }
 
             $pemenang = $kandidat->random();
@@ -139,11 +161,21 @@ class ArisanController extends Controller
                 'diundi_pada' => now(),
             ]);
 
-            return ['pemenang' => $pemenang];
+            return ['pemenang' => $pemenang, 'kandidat' => $kandidat];
         });
 
         if (isset($hasil['error'])) {
-            return back()->with('error', $hasil['error']);
+            return $request->expectsJson()
+                ? response()->json(['pesan' => $hasil['error']], 422)
+                : back()->with('error', $hasil['error']);
+        }
+
+        if ($request->expectsJson()) {
+            return response()->json([
+                'pesan'    => 'Undian selesai.',
+                'pemenang' => ['id' => $hasil['pemenang']->id, 'nama' => $hasil['pemenang']->nama],
+                'kandidat' => $hasil['kandidat']->map(fn (Resident $r) => ['id' => $r->id, 'nama' => $r->nama])->values(),
+            ]);
         }
 
         return redirect()->route('arisan.show', $round)
@@ -155,12 +187,19 @@ class ArisanController extends Controller
     // ---------------------------------------------------------------
 
     /**
-     * Halaman "Arisan Saya".
+     * Halaman "Arisan Saya": status pendaftaran, setoran putaran berjalan, dan riwayat.
      */
-    public function saya(Request $request)
+    public function saya(Request $request, ArisanPeriodeService $service)
     {
+        $periode = $service->aktif();
         $warga = Resident::where('user_id', $request->user()->id)->first();
-        $peserta = $warga && $warga->isAktif() && $warga->ikut_arisan;
+
+        $pendaftaran = ($periode && $warga)
+            ? ArisanRegistration::where('arisan_period_id', $periode->id)->where('resident_id', $warga->id)->first()
+            : null;
+
+        $peserta = $warga && $warga->isAktif()
+            && $pendaftaran && $pendaftaran->status === ArisanRegistration::STATUS_DISETUJUI;
 
         $putaranBerjalan = collect();
         $riwayatSetoran = null;
@@ -169,7 +208,8 @@ class ArisanController extends Controller
         if ($peserta) {
             $setoranSaya = ArisanPayment::where('resident_id', $warga->id)->get();
 
-            $putaranBerjalan = ArisanRound::where('status', ArisanRound::STATUS_BERJALAN)
+            $putaranBerjalan = $periode->rounds()
+                ->where('status', ArisanRound::STATUS_BERJALAN)
                 ->orderBy('nomor')
                 ->get()
                 ->map(function (ArisanRound $round) use ($setoranSaya) {
@@ -181,16 +221,20 @@ class ArisanController extends Controller
                     return ['round' => $round, 'setoran' => $dipilih];
                 });
 
-            $riwayatSetoran = ArisanPayment::with('round')
+            $kemenangan = $periode->rounds()->where('pemenang_id', $warga->id)->orderBy('nomor')->get();
+        }
+
+        if ($warga) {
+            $riwayatSetoran = ArisanPayment::with('round.period')
                 ->where('resident_id', $warga->id)
                 ->latest()
                 ->paginate(10);
-
-            $kemenangan = ArisanRound::where('pemenang_id', $warga->id)->orderBy('nomor')->get();
         }
 
         return view('arisan.saya', [
+            'periode'         => $periode,
             'warga'           => $warga,
+            'pendaftaran'     => $pendaftaran,
             'peserta'         => $peserta,
             'putaranBerjalan' => $putaranBerjalan,
             'riwayatSetoran'  => $riwayatSetoran,
@@ -226,15 +270,18 @@ class ArisanController extends Controller
      */
     public function show(Request $request, ArisanRound $round)
     {
-        $round->load('pemenang');
+        $round->load(['pemenang', 'period']);
+
+        $kandidat = $round->isBerjalan() ? $round->kandidatUndian() : collect();
 
         return view('arisan.show', [
-            'round'      => $round,
-            'setoran'    => $round->payments()->with('resident')->orderBy('id')->get(),
-            'sudahSetor' => $round->pesertaSudahSetor(),
-            'belumSetor' => $round->pesertaBelumSetor(),
-            'kandidat'   => $round->kandidatUndian(),
-            'bendahara'  => $request->user()->peran === 'bendahara',
+            'round'        => $round,
+            'setoran'      => $round->payments()->with('resident')->orderBy('id')->get(),
+            'sudahSetor'   => $round->pesertaSudahSetor(),
+            'belumSetor'   => $round->pesertaBelumSetor(),
+            'kandidat'     => $kandidat,
+            'kandidatData' => $kandidat->map(fn (Resident $r) => ['id' => $r->id, 'nama' => $r->nama])->values(),
+            'bendahara'    => $request->user()->peran === 'bendahara',
         ]);
     }
 }
