@@ -115,10 +115,13 @@
                     </div>
 
                     <!-- ARISAN -->
-                    <div class="flex items-center justify-between px-4 py-3 text-slate-500 text-sm cursor-not-allowed">
-                        <span>🤝 Arisan</span>
-                        <span class="text-xs">Segera hadir</span>
-                    </div>
+                    <a href="{{ route('arisan.index') }}"
+                       class="flex items-center gap-3 px-4 py-3 rounded-lg transition
+                       {{ request()->routeIs('arisan.*') ? 'bg-blue-600 text-white' : 'text-slate-300 hover:bg-slate-800 hover:text-white' }}">
+
+                        <span>🤝</span>
+                        <span>Arisan</span>
+                    </a>
 
                 @else
 
@@ -154,10 +157,13 @@
                     </a>
 
                     <!-- INFORMASI ARISAN -->
-                    <div class="flex items-center justify-between px-4 py-3 text-slate-500 text-sm cursor-not-allowed">
-                        <span>🤝 Informasi Arisan</span>
-                        <span class="text-xs">Segera hadir</span>
-                    </div>
+                    <a href="{{ route('arisan.saya') }}"
+                       class="flex items-center gap-3 px-4 py-3 rounded-lg transition
+                       {{ request()->routeIs('arisan.*') ? 'bg-blue-600 text-white' : 'text-slate-300 hover:bg-slate-800 hover:text-white' }}">
+
+                        <span>🤝</span>
+                        <span>Arisan Saya</span>
+                    </a>
 
                 @endif
 
