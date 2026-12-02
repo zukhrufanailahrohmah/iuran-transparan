@@ -127,13 +127,13 @@
             @endif
         </div>
 
-        <div class="flex flex-wrap gap-3">
+        <div class="flex flex-wrap items-center gap-3">
             <x-link-button :href="route('laporan.bulanan.pdf', ['periode' => $laporan['periode']])">Unduh PDF</x-link-button>
             @if ($bendahara)
-                <a href="{{ route('tunggakan.index', ['periode' => $laporan['periode']]) }}" class="text-sm text-indigo-600 underline">Lihat detail tunggakan</a>
-                <a href="{{ route('riwayat.index', ['periode' => $laporan['periode']]) }}" class="text-sm text-indigo-600 underline">Lihat riwayat transaksi bulan ini</a>
+                <x-secondary-link-button :href="route('tunggakan.index', ['periode' => $laporan['periode']])">Lihat detail tunggakan</x-secondary-link-button>
+                <x-secondary-link-button :href="route('riwayat.index', ['periode' => $laporan['periode']])">Lihat riwayat transaksi bulan ini</x-secondary-link-button>
             @else
-                <a href="{{ route('pengeluaran.kas-rt', ['periode' => $laporan['periode']]) }}" class="text-sm text-indigo-600 underline">Lihat rincian pengeluaran</a>
+                <x-secondary-link-button :href="route('pengeluaran.kas-rt', ['periode' => $laporan['periode']])">Lihat rincian pengeluaran</x-secondary-link-button>
             @endif
         </div>
     </div>
