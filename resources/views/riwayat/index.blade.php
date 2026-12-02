@@ -35,11 +35,15 @@
                 <x-input-label for="periode" value="Bulan" />
                 <x-text-input id="periode" type="month" name="periode" class="mt-1 block w-full" :value="request('periode')" />
             </div>
-            <div class="flex gap-2">
+            <div class="flex flex-wrap gap-2">
                 <x-primary-button>Terapkan</x-primary-button>
-                <a href="{{ route('riwayat.index') }}" class="inline-flex items-center px-4 py-2 text-sm text-gray-600 underline">Atur ulang</a>
+                <x-secondary-link-button :href="route('riwayat.index')">Atur ulang</x-secondary-link-button>
             </div>
         </form>
+
+        <div class="flex flex-wrap items-center gap-3">
+            <x-secondary-link-button :href="route('laporan.bulanan', array_filter(['periode' => request('periode')]))">Kembali ke laporan</x-secondary-link-button>
+        </div>
 
         <div class="grid gap-4 sm:grid-cols-3">
             <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5">
@@ -84,7 +88,7 @@
                             <td class="py-3 px-4 text-right whitespace-nowrap font-medium {{ $r['tipe'] === 'masuk' ? 'text-emerald-700' : 'text-red-700' }}">
                                 {{ $r['tipe'] === 'masuk' ? '+' : '-' }} Rp {{ number_format($r['jumlah'], 0, ',', '.') }}
                             </td>
-                            <td class="py-3 px-4"><a href="{{ $r['url'] }}" class="text-indigo-600 underline">Lihat</a></td>
+                            <td class="py-3 px-4"><x-small-link-button :href="$r['url']">Lihat</x-small-link-button></td>
                         </tr>
                     @empty
                         <tr>

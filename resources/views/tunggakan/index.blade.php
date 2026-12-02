@@ -35,12 +35,13 @@
             </div>
             <div class="flex gap-2">
                 <x-primary-button>Tampilkan</x-primary-button>
-                <a href="{{ route('tunggakan.index') }}" class="inline-flex items-center px-4 py-2 text-sm text-gray-600 underline">Atur ulang</a>
+                <x-secondary-link-button :href="route('tunggakan.index')">Atur ulang</x-secondary-link-button>
             </div>
         </form>
 
-        <div>
+        <div class="flex flex-wrap items-center gap-3">
             <x-link-button :href="route('tunggakan.pdf', array_filter(['periode' => $periode, 'jenis' => $jenisId]))">Unduh PDF</x-link-button>
+            <x-secondary-link-button :href="route('laporan.bulanan', ['periode' => $periode])">Kembali ke laporan</x-secondary-link-button>
         </div>
 
         <div class="grid gap-4 sm:grid-cols-2">
