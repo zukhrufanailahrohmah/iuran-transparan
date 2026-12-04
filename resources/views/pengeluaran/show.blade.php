@@ -3,7 +3,7 @@
 
     <div class="max-w-2xl space-y-6">
         <div>
-            <h1 class="text-2xl font-bold text-slate-800">Detail Pengeluaran #{{ $expense->id }}</h1>
+            <h1 class="page-title">Detail Pengeluaran #{{ $expense->id }}</h1>
         </div>
 
         <x-flash-sukses />
@@ -57,7 +57,7 @@
 
         @if ($bendahara && $expense->isAktif())
             <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-6 space-y-3">
-                <h2 class="font-semibold text-slate-800">Batalkan pengeluaran</h2>
+                <h2 class="section-title">Batalkan pengeluaran</h2>
                 <p class="text-sm text-slate-500">Data tidak dihapus. Pengeluaran yang dibatalkan tidak dihitung ke saldo dan laporan.</p>
 
                 <form method="POST" action="{{ route('pengeluaran.batalkan', $expense) }}" class="space-y-3">

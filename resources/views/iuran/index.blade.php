@@ -1,22 +1,22 @@
 <x-app-layout>
     <x-slot name="header">
         <div class="flex items-center justify-between">
-            <h2 class="font-semibold text-xl text-gray-800 leading-tight">
+            <h2 class="page-title">
                 {{ __('Jenis iuran') }}
             </h2>
             <a href="{{ route('iuran.create') }}" class="inline-flex items-center px-4 py-2 bg-gray-800 rounded-md font-semibold text-xs text-white uppercase tracking-widest hover:bg-gray-700">Tambah jenis iuran</a>
         </div>
     </x-slot>
 
-    <div class="py-12">
-        <div class="max-w-7xl mx-auto sm:px-6 lg:px-8">
+    <div class="w-full">
+        <div class="w-full">
             @if (session('sukses'))
     <div class="mb-4 rounded-md bg-green-50 p-4 text-sm text-green-800" role="status">
         {{ session('sukses') }}
     </div>
 @endif
 
-            <div class="bg-white overflow-hidden shadow-sm sm:rounded-lg p-6 text-gray-900">
+            <div class="content-card text-slate-800">
                 {{-- Filter status --}}
                 <form method="GET" action="{{ route('iuran.index') }}" class="mb-6 flex items-end gap-3">
                     <div>

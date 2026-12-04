@@ -1,7 +1,7 @@
 <x-app-layout>
     <div class="space-y-6">
         <div>
-            <h1 class="text-2xl font-bold text-slate-800">Tunggakan Iuran</h1>
+            <h1 class="page-title">Tunggakan Iuran</h1>
             <p class="text-sm text-slate-500 mt-1">
                 Dihitung otomatis: warga aktif yang sudah tinggal pada periode itu, dikurangi yang
                 pembayarannya sudah berstatus lunas.

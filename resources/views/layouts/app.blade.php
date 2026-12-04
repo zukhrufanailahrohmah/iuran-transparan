@@ -229,15 +229,13 @@
 
             </header>
 
-            <!-- PAGE HEADING -->
-            @isset($header)
-                <div class="px-6 md:px-8 pt-7">
-                    {{ $header }}
-                </div>
-            @endisset
-
             <!-- ISI HALAMAN -->
-            <main class="flex-1 p-6 md:p-8">
+            <main class="flex-1 min-w-0 p-6 md:p-8">
+                @isset($header)
+                    <div class="mb-6">
+                        {{ $header }}
+                    </div>
+                @endisset
                 {{ $slot }}
             </main>
 

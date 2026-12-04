@@ -4,7 +4,7 @@
     $menungguVerifikasi = $adalahBendahara
         ? \App\Models\ArisanRegistration::where('status', 'menunggu_verifikasi')->count()
         : 0;
-    $aktifCls = 'bg-indigo-600 text-white';
+    $aktifCls = 'bg-blue-600 text-white';
     $biasaCls = 'bg-white text-gray-700 hover:bg-gray-100';
 @endphp
 <div class="flex flex-wrap gap-2">

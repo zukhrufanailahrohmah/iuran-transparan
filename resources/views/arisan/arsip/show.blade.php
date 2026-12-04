@@ -1,16 +1,16 @@
 <x-app-layout>
-    <div class="max-w-5xl mx-auto p-6 space-y-6">
+    <div class="space-y-6">
         <div class="flex flex-wrap items-center justify-between gap-3">
-            <h1 class="text-xl font-semibold">Arsip: {{ $periode->nama }}</h1>
+            <h1 class="page-title">Arsip: {{ $periode->nama }}</h1>
             <div class="flex gap-2">
-                <a href="{{ route('arisan.arsip.pdf', $periode) }}" class="px-4 py-2 rounded bg-indigo-600 text-white">Unduh dokumen PDF</a>
+                <a href="{{ route('arisan.arsip.pdf', $periode) }}" class="px-4 py-2 rounded bg-blue-600 text-white">Unduh dokumen PDF</a>
                 <a href="{{ route('arisan.arsip.index') }}" class="px-4 py-2 rounded border">Kembali</a>
             </div>
         </div>
 
         @include('arisan._tabs')
 
-        <dl class="grid grid-cols-3 gap-y-2 text-sm rounded-lg bg-white p-4 shadow-sm">
+        <dl class="grid grid-cols-3 gap-y-2 text-sm content-card">
             <dt class="text-gray-500">Masa berlaku</dt>
             <dd class="col-span-2">{{ $periode->tanggal_mulai->format('d M Y') }} &ndash; {{ $periode->tanggal_selesai->format('d M Y') }}</dd>
 
@@ -27,8 +27,8 @@
             <dd class="col-span-2">Rp {{ number_format($totalSetoran, 0, ',', '.') }}</dd>
         </dl>
 
-        <div class="rounded-lg bg-white p-4 shadow-sm overflow-x-auto">
-            <h2 class="font-medium mb-3">Putaran dan pemenang</h2>
+        <div class="content-card overflow-x-auto">
+            <h2 class="section-title mb-3">Putaran dan pemenang</h2>
             <table class="w-full text-sm text-left">
                 <thead class="border-b">
                     <tr>
@@ -57,8 +57,8 @@
             </table>
         </div>
 
-        <div class="rounded-lg bg-white p-4 shadow-sm">
-            <h2 class="font-medium mb-2">Daftar peserta</h2>
+        <div class="content-card">
+            <h2 class="section-title mb-2">Daftar peserta</h2>
             <ul class="text-sm space-y-1">
                 @forelse ($peserta as $d)
                     <li>

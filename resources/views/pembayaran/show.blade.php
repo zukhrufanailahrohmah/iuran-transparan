@@ -1,12 +1,12 @@
 <x-app-layout>
-    <div class="max-w-xl mx-auto p-6">
-        <h1 class="text-xl font-semibold mb-4">Detail Pembayaran #{{ $payment->id }}</h1>
+    <div class="max-w-xl space-y-6">
+        <h1 class="page-title">Detail Pembayaran #{{ $payment->id }}</h1>
 
         @if (session('success'))
             <div class="mb-4 p-3 rounded bg-green-100 text-green-800">{{ session('success') }}</div>
         @endif
 
-        <dl class="grid grid-cols-3 gap-y-2 text-sm">
+        <dl class="content-card grid grid-cols-3 gap-y-2 text-sm">
             <dt class="text-gray-500">Warga</dt>
             <dd class="col-span-2">{{ $payment->resident->nama }}</dd>
 
@@ -42,7 +42,7 @@
 
         <div class="mt-6 flex gap-3">
             @if ($payment->status === 'lunas' && Route::has('pembayaran.kuitansi'))
-                <a href="{{ route('pembayaran.kuitansi', $payment) }}" class="px-4 py-2 rounded bg-indigo-600 text-white">Unduh kuitansi</a>
+                <a href="{{ route('pembayaran.kuitansi', $payment) }}" class="px-4 py-2 rounded bg-blue-600 text-white">Unduh kuitansi</a>
             @endif
 
             @if (auth()->user()->peran === 'bendahara')

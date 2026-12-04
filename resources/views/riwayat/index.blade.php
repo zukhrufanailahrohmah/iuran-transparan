@@ -1,7 +1,7 @@
 <x-app-layout>
     <div class="space-y-6">
         <div>
-            <h1 class="text-2xl font-bold text-slate-800">Riwayat Transaksi</h1>
+            <h1 class="page-title">Riwayat Transaksi</h1>
             <p class="text-sm text-slate-500 mt-1">
                 Uang masuk (pembayaran lunas) dan uang keluar (pengeluaran aktif) dalam satu daftar.
             </p>

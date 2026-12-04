@@ -2,13 +2,99 @@
 @tailwind components;
 @tailwind utilities;
 
-/* Tampilan dasar aplikasi */
+/* ========================================
+   GLOBAL TYPOGRAPHY
+======================================== */
+
+html {
+    font-family: 'Inter', sans-serif;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+}
+
 body {
     font-family: 'Inter', sans-serif;
     background-color: #f1f5f9;
+    color: #1e293b;
 }
 
-/* Transisi elemen */
-button, a, div {
-    transition: all 0.2s ease-in-out;
+@layer components {
+    /* Kontainer halaman */
+    .page-container {
+        @apply w-full space-y-6;
+    }
+
+    /* Typography */
+    .page-title {
+        @apply text-2xl font-bold text-slate-800;
+    }
+
+    .page-description {
+        @apply mt-1 text-sm font-normal text-slate-500;
+    }
+
+    .section-title {
+        @apply text-lg font-semibold text-slate-800;
+    }
+
+    .form-label {
+        @apply text-sm font-medium text-slate-700;
+    }
+
+    /* Card */
+    .form-card {
+        @apply bg-white rounded-2xl border border-slate-200 shadow-sm p-6 space-y-5;
+    }
+
+    .content-card {
+        @apply bg-white rounded-2xl border
+               border-slate-200 p-6 shadow-sm;
+    }
+
+    /* Tabel */
+    .table-container {
+        @apply bg-white rounded-2xl border
+               border-slate-200 shadow-sm overflow-x-auto;
+    }
+
+    .data-table {
+        @apply w-full text-sm text-left;
+    }
+
+    .data-table thead {
+        @apply bg-slate-50 text-slate-600;
+    }
+
+    .data-table th {
+        @apply px-4 py-3 font-semibold;
+    }
+
+    .data-table td {
+        @apply px-4 py-4 font-normal border-t
+               border-slate-100;
+    }
+
+    /* Tombol */
+    .btn-primary {
+        @apply inline-flex items-center justify-center
+               rounded-lg bg-blue-600 px-4 py-2
+               text-sm font-semibold text-white
+               hover:bg-blue-700 transition-colors;
+    }
+
+    .btn-secondary {
+        @apply inline-flex items-center justify-center
+               rounded-lg bg-white px-4 py-2
+               text-sm font-medium text-slate-700
+               border border-slate-200 hover:bg-slate-50;
+    }
+}
+
+@layer base {
+    main label { @apply text-sm font-medium text-slate-700; }
+    main input:not([type="checkbox"]):not([type="radio"]):not([type="hidden"]):not([type="file"]):not([type="range"]):not([type="button"]):not([type="submit"]),
+    main select, main textarea {
+        @apply rounded-lg border-slate-300 text-sm px-3 py-2.5 focus:border-blue-500 focus:ring-blue-500;
+    }
+    main input[type="file"] { @apply text-sm; }
 }
