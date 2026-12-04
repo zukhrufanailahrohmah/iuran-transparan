@@ -1,12 +1,12 @@
 <x-app-layout>
     <div class="max-w-xl space-y-6">
-        <h1 class="page-title">Bayar Iuran (Transfer Manual)</h1>
+        <h1 class="text-2xl font-bold mb-4">Bayar Iuran (Transfer Manual)</h1>
 
         @if (session('success'))
             <div class="mb-4 p-3 rounded bg-green-100 text-green-800">{{ session('success') }}</div>
         @endif
 
-        <form method="POST" action="{{ route('pembayaran.store-transfer') }}" enctype="multipart/form-data" class="form-card">
+        <form method="POST" action="{{ route('pembayaran.store-transfer') }}" enctype="multipart/form-data" class="space-y-4">
             @csrf
 
             <div>
@@ -38,7 +38,7 @@
                 @error('bukti_transfer') <p class="text-sm text-red-600">{{ $message }}</p> @enderror
             </div>
 
-            <button type="submit" class="px-4 py-2 rounded bg-blue-600 text-white">Kirim Bukti</button>
+            <button type="submit" class="px-4 py-2 rounded bg-indigo-600 text-white">Kirim Bukti</button>
         </form>
     </div>
 </x-app-layout>

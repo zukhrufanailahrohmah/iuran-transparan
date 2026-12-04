@@ -1,12 +1,12 @@
-<x-app-layout>
+﻿<x-app-layout>
     <x-slot name="header">
-        <h2 class="page-title">
+        <h2 class="font-bold text-2xl text-gray-800 leading-tight">
             Dashboard Warga
         </h2>
     </x-slot>
 
-    <div class="w-full">
-        <div class="w-full">
+    <div class="py-8">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
 
             <div class="mb-6">
                 <h3 class="text-2xl font-bold text-gray-800">

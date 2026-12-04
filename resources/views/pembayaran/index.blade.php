@@ -1,6 +1,6 @@
 <x-app-layout>
     <div class="space-y-6">
-        <h1 class="page-title">Pembayaran Lunas</h1>
+        <h1 class="text-2xl font-bold mb-4">Pembayaran Lunas</h1>
 
         @if (session('success'))
             <div class="mb-4 p-3 rounded bg-green-100 text-green-800">{{ session('success') }}</div>
@@ -12,8 +12,8 @@
             <div class="mb-4 p-3 rounded bg-red-100 text-red-800">{{ $message }}</div>
         @enderror
 
-        <div class="table-container">
-            <table class="data-table">
+        <div class="overflow-x-auto">
+            <table class="w-full text-sm text-left">
                 <thead class="border-b">
                     <tr>
                         <th class="py-2 pr-4">Warga</th>

@@ -1,6 +1,6 @@
 <x-app-layout>
-    <div class="page-container">
-        <h1 class="page-title">Arisan Saya</h1>
+    <div class="max-w-4xl mx-auto p-6 space-y-6">
+        <h1 class="text-2xl font-bold">Arisan Saya</h1>
 
         @include('arisan._tabs')
 
@@ -17,9 +17,9 @@
             </div>
         @else
             {{-- Status pendaftaran pada periode berjalan --}}
-            <section class="content-card space-y-5">
+            <section class="rounded-lg bg-white p-4 shadow-sm space-y-3">
                 <div class="flex flex-wrap items-center justify-between gap-2">
-                    <h2 class="section-title">Pendaftaran arisan</h2>
+                    <h2 class="font-medium">Pendaftaran arisan</h2>
                     @if ($periode)
                         <p class="text-sm text-gray-600">
                             {{ $periode->nama }} &middot; {{ $periode->tanggal_mulai->format('d M Y') }} &ndash; {{ $periode->tanggal_selesai->format('d M Y') }}
@@ -63,7 +63,7 @@
                             </label>
                             @error('setuju') <p class="text-sm text-red-600">{{ $message }}</p> @enderror
                         </div>
-                        <button type="submit" class="px-4 py-2 rounded bg-blue-600 text-white">Daftar arisan</button>
+                        <button type="submit" class="px-4 py-2 rounded bg-indigo-600 text-white">Daftar arisan</button>
                     </form>
                 @endif
             </section>
@@ -77,12 +77,12 @@
                 @endif
 
                 <section>
-                    <h2 class="section-title mb-2">Putaran yang sedang berjalan</h2>
+                    <h2 class="font-medium mb-2">Putaran yang sedang berjalan</h2>
                     <div class="space-y-3">
                         @forelse ($putaranBerjalan as $baris)
                             @php($setoran = $baris['setoran'])
                             @php($round = $baris['round'])
-                            <div class="content-card">
+                            <div class="rounded-lg bg-white p-4 shadow-sm">
                                 <div class="flex flex-wrap items-center justify-between gap-2">
                                     <div>
                                         <p class="font-medium">Putaran #{{ $round->nomor }} &middot; {{ $round->tanggal->format('d M Y') }}</p>
@@ -109,7 +109,7 @@
                                             @endif
                                         @enderror
                                         <input type="hidden" name="_putaran" value="{{ $round->id }}">
-                                        <button type="submit" class="px-4 py-2 rounded bg-blue-600 text-white">Kirim bukti setoran</button>
+                                        <button type="submit" class="px-4 py-2 rounded bg-indigo-600 text-white">Kirim bukti setoran</button>
                                     </form>
                                 @endif
                             </div>
@@ -122,8 +122,8 @@
 
             @if ($riwayatSetoran)
                 <section>
-                    <h2 class="section-title mb-2">Riwayat setoran</h2>
-                    <div class="overflow-x-auto content-card">
+                    <h2 class="font-medium mb-2">Riwayat setoran</h2>
+                    <div class="overflow-x-auto rounded-lg bg-white p-4 shadow-sm">
                         <table class="w-full text-sm text-left">
                             <thead class="border-b">
                                 <tr>

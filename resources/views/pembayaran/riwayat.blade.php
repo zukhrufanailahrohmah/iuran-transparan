@@ -1,14 +1,14 @@
 <x-app-layout>
     <div class="space-y-6">
-        <h1 class="page-title">Riwayat Pembayaran</h1>
+        <h1 class="text-2xl font-bold">Riwayat Pembayaran</h1>
 
         @if (! $resident)
             <div class="p-3 rounded bg-yellow-100 text-yellow-800">
                 Akunmu belum terhubung dengan data warga. Hubungi bendahara.
             </div>
         @else
-            <div class="table-container">
-                <table class="data-table">
+            <div class="overflow-x-auto">
+                <table class="w-full text-sm text-left">
                     <thead class="border-b">
                         <tr>
                             <th class="py-2 pr-4">Iuran</th>

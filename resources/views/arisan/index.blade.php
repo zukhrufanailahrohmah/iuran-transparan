@@ -1,6 +1,6 @@
 <x-app-layout>
     <div class="space-y-6">
-        <h1 class="page-title">Arisan Warga</h1>
+        <h1 class="text-2xl font-bold">Arisan Warga</h1>
 
         @include('arisan._tabs')
 
@@ -13,8 +13,8 @@
 
         @if (! $periode)
             {{-- Belum ada periode berjalan --}}
-            <div class="content-card space-y-5">
-                <h2 class="section-title">Belum ada periode arisan yang berjalan</h2>
+            <div class="rounded-lg bg-white p-6 shadow-sm space-y-3">
+                <h2 class="font-medium">Belum ada periode arisan yang berjalan</h2>
                 <p class="text-sm text-gray-600">
                     Satu periode berlangsung 1 tahun. Setelah periode dibuka, warga bisa mendaftar dan kamu memverifikasinya.
                 </p>
@@ -25,12 +25,12 @@
                         <input id="tanggal_mulai" type="date" name="tanggal_mulai" value="{{ old('tanggal_mulai', now()->toDateString()) }}" class="rounded border-gray-300">
                         @error('tanggal_mulai') <p class="text-sm text-red-600">{{ $message }}</p> @enderror
                     </div>
-                    <button type="submit" class="px-4 py-2 rounded bg-blue-600 text-white">Buka periode arisan</button>
+                    <button type="submit" class="px-4 py-2 rounded bg-indigo-600 text-white">Buka periode arisan</button>
                 </form>
             </div>
         @else
             {{-- Periode berjalan --}}
-            <div class="content-card flex flex-wrap items-center justify-between gap-3">
+            <div class="rounded-lg bg-white p-4 shadow-sm flex flex-wrap items-center justify-between gap-3">
                 <div>
                     <p class="text-sm text-gray-500">Periode berjalan</p>
                     <p class="text-lg font-semibold">{{ $periode->nama }}</p>
@@ -39,30 +39,30 @@
                         &middot; sisa {{ max($sisaHari, 0) }} hari
                     </p>
                 </div>
-                <a href="{{ route('arisan.create') }}" class="px-4 py-2 rounded bg-blue-600 text-white">Buat putaran baru</a>
+                <a href="{{ route('arisan.create') }}" class="px-4 py-2 rounded bg-indigo-600 text-white">Buat putaran baru</a>
             </div>
 
             <div class="grid grid-cols-2 sm:grid-cols-4 gap-4">
-                <div class="content-card">
+                <div class="rounded-lg bg-white p-4 shadow-sm">
                     <p class="text-sm text-gray-500">Peserta</p>
                     <p class="text-2xl font-semibold">{{ $jumlahPeserta }}</p>
                 </div>
-                <a href="{{ route('arisan.pendaftaran.index') }}" class="content-card hover:bg-gray-50">
+                <a href="{{ route('arisan.pendaftaran.index') }}" class="rounded-lg bg-white p-4 shadow-sm hover:bg-gray-50">
                     <p class="text-sm text-gray-500">Menunggu verifikasi</p>
                     <p class="text-2xl font-semibold {{ $jumlahMenunggu > 0 ? 'text-red-600' : '' }}">{{ $jumlahMenunggu }}</p>
                 </a>
-                <div class="content-card">
+                <div class="rounded-lg bg-white p-4 shadow-sm">
                     <p class="text-sm text-gray-500">Sudah menang</p>
                     <p class="text-2xl font-semibold">{{ $sudahMenang }}</p>
                 </div>
-                <div class="content-card">
+                <div class="rounded-lg bg-white p-4 shadow-sm">
                     <p class="text-sm text-gray-500">Sisa putaran</p>
                     <p class="text-2xl font-semibold">{{ $sisaPutaran }}</p>
                 </div>
             </div>
 
-            <div class="content-card overflow-x-auto">
-                <h2 class="section-title mb-3">Putaran periode ini</h2>
+            <div class="rounded-lg bg-white p-4 shadow-sm overflow-x-auto">
+                <h2 class="font-medium mb-3">Putaran periode ini</h2>
                 <table class="w-full text-sm text-left">
                     <thead class="border-b">
                         <tr>

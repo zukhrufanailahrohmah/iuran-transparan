@@ -1,4 +1,4 @@
-<x-app-layout>
+﻿<x-app-layout>
 
     <div class="space-y-8">
 
@@ -9,7 +9,7 @@
                     Ringkasan Keuangan RT
                 </p>
 
-                <h1 class="page-title">
+                <h1 class="text-2xl font-bold text-slate-800 mt-1">
                     Dashboard Bendahara
                 </h1>
 
@@ -35,7 +35,7 @@
                         Total Saldo Kas RT
                     </p>
 
-                    <h2 class="text-4xl font-bold text-white mt-3">
+                    <h2 class="text-4xl font-bold mt-3">
                         Rp{{ number_format($saldoKas, 0, ',', '.') }}
                     </h2>
 

@@ -1,6 +1,6 @@
 <x-app-layout>
     <div class="space-y-6">
-        <h1 class="page-title">Pendaftaran Peserta Arisan</h1>
+        <h1 class="text-2xl font-bold">Pendaftaran Peserta Arisan</h1>
 
         @include('arisan._tabs')
 
@@ -22,8 +22,8 @@
             </p>
 
             {{-- Menunggu verifikasi --}}
-            <div class="content-card overflow-x-auto">
-                <h2 class="section-title mb-3">Menunggu verifikasi ({{ $menunggu->count() }})</h2>
+            <div class="rounded-lg bg-white p-4 shadow-sm overflow-x-auto">
+                <h2 class="font-medium mb-3">Menunggu verifikasi ({{ $menunggu->count() }})</h2>
                 <table class="w-full text-sm text-left">
                     <thead class="border-b">
                         <tr>
@@ -63,8 +63,8 @@
 
             <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
                 {{-- Peserta terdaftar --}}
-                <div class="content-card">
-                    <h2 class="section-title mb-2">Peserta terdaftar ({{ $disetujui->count() }})</h2>
+                <div class="rounded-lg bg-white p-4 shadow-sm">
+                    <h2 class="font-medium mb-2">Peserta terdaftar ({{ $disetujui->count() }})</h2>
                     <ul class="text-sm space-y-1">
                         @forelse ($disetujui as $d)
                             <li>{{ $d->resident->nama }} <span class="text-gray-500">&middot; {{ $d->resident->alamat }}</span></li>
@@ -75,8 +75,8 @@
                 </div>
 
                 {{-- Ditolak --}}
-                <div class="content-card">
-                    <h2 class="section-title mb-2">Ditolak ({{ $ditolak->count() }})</h2>
+                <div class="rounded-lg bg-white p-4 shadow-sm">
+                    <h2 class="font-medium mb-2">Ditolak ({{ $ditolak->count() }})</h2>
                     <ul class="text-sm space-y-1">
                         @forelse ($ditolak as $d)
                             <li>{{ $d->resident->nama }} <span class="text-gray-500">&middot; {{ $d->catatan_verifikasi }}</span></li>

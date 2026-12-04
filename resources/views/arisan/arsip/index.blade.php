@@ -1,6 +1,6 @@
 <x-app-layout>
     <div class="space-y-6">
-        <h1 class="page-title">Arsip Arisan</h1>
+        <h1 class="text-2xl font-bold">Arsip Arisan</h1>
 
         @include('arisan._tabs')
 
@@ -8,7 +8,7 @@
             Periode arisan yang sudah ditutup tersimpan di sini lengkap dengan putaran, pemenang, dan setorannya.
         </p>
 
-        <div class="content-card overflow-x-auto">
+        <div class="rounded-lg bg-white p-4 shadow-sm overflow-x-auto">
             <table class="w-full text-sm text-left">
                 <thead class="border-b">
                     <tr>

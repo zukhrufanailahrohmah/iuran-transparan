@@ -1,6 +1,6 @@
 <x-app-layout>
     <div class="space-y-6">
-        <h1 class="page-title">Tagihan Iuran</h1>
+        <h1 class="text-2xl font-bold">Tagihan Iuran</h1>
 
         @if (session('success'))
             <div class="p-3 rounded bg-green-100 text-green-800">{{ session('success') }}</div>
@@ -12,9 +12,9 @@
             </div>
         @else
             <section>
-                <h2 class="section-title mb-2">Iuran periode {{ $periode }}</h2>
-                <div class="table-container">
-                    <table class="data-table">
+                <h2 class="font-medium mb-2">Iuran periode {{ $periode }}</h2>
+                <div class="overflow-x-auto">
+                    <table class="w-full text-sm text-left">
                         <thead class="border-b">
                             <tr>
                                 <th class="py-2 pr-4">Iuran</th>
@@ -43,7 +43,7 @@
                 </div>
 
                 <div class="mt-4 flex flex-wrap gap-2">
-                    <a href="{{ route('pembayaran.create-transfer') }}" class="px-4 py-2 rounded bg-blue-600 text-white">Bayar lewat transfer</a>
+                    <a href="{{ route('pembayaran.create-transfer') }}" class="px-4 py-2 rounded bg-indigo-600 text-white">Bayar lewat transfer</a>
                     <a href="{{ route('pembayaran.online.buat') }}" class="px-4 py-2 rounded border border-indigo-600 text-indigo-600">Bayar online</a>
                     <a href="{{ route('pembayaran.riwayat') }}" class="px-4 py-2 rounded border">Lihat riwayat</a>
                 </div>

@@ -7,7 +7,7 @@
     <div class="space-y-6">
         <div class="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-4">
             <div>
-                <h1 class="page-title">Laporan Bulanan</h1>
+                <h1 class="text-2xl font-bold text-slate-800">Laporan Bulanan</h1>
                 <p class="text-sm text-slate-500 mt-1">Periode {{ $laporan['label'] }}</p>
             </div>
 
@@ -56,7 +56,7 @@
 
         <div class="grid gap-6 lg:grid-cols-3">
             <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5">
-                <h2 class="section-title mb-3">Pemasukan per jenis iuran</h2>
+                <h2 class="font-semibold text-slate-800 mb-3">Pemasukan per jenis iuran</h2>
                 <table class="w-full text-sm">
                     <tbody>
                         @forelse ($laporan['pemasukan_per_jenis'] as $nama => $jumlah)
@@ -69,7 +69,7 @@
             </div>
 
             <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5">
-                <h2 class="section-title mb-3">Pemasukan per metode</h2>
+                <h2 class="font-semibold text-slate-800 mb-3">Pemasukan per metode</h2>
                 <table class="w-full text-sm">
                     <tbody>
                         @forelse ($laporan['pemasukan_per_metode'] as $metode => $jumlah)
@@ -82,7 +82,7 @@
             </div>
 
             <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5">
-                <h2 class="section-title mb-3">Pengeluaran per kategori</h2>
+                <h2 class="font-semibold text-slate-800 mb-3">Pengeluaran per kategori</h2>
                 <table class="w-full text-sm">
                     <tbody>
                         @forelse ($laporan['pengeluaran_per_kategori'] as $kategori => $jumlah)
@@ -96,7 +96,7 @@
         </div>
 
         <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5">
-            <h2 class="section-title">Penunggak periode {{ $laporan['label'] }}</h2>
+            <h2 class="font-semibold text-slate-800">Penunggak periode {{ $laporan['label'] }}</h2>
             <p class="text-sm text-slate-500 mt-1">
                 {{ $laporan['jumlah_penunggak'] }} warga, total tunggakan {{ $rp($laporan['total_tunggakan']) }}.
             </p>

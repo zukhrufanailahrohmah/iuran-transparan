@@ -18,6 +18,22 @@ body {
     color: #1e293b;
 }
 
+/* Font pada komponen form */
+input,
+select,
+textarea,
+button {
+    font-family: inherit;
+}
+
+/* Transisi elemen */
+button,
+a,
+div {
+    transition: all 0.2s ease-in-out;
+}
+
+
 @layer components {
     /* Kontainer halaman */
     .page-container {
@@ -42,13 +58,9 @@ body {
     }
 
     /* Card */
-    .form-card {
-        @apply bg-white rounded-2xl border border-slate-200 shadow-sm p-6 space-y-5;
-    }
-
     .content-card {
         @apply bg-white rounded-2xl border
-               border-slate-200 p-6 shadow-sm;
+               border-slate-200 p-5 shadow-sm;
     }
 
     /* Tabel */
@@ -88,13 +100,4 @@ body {
                text-sm font-medium text-slate-700
                border border-slate-200 hover:bg-slate-50;
     }
-}
-
-@layer base {
-    main label { @apply text-sm font-medium text-slate-700; }
-    main input:not([type="checkbox"]):not([type="radio"]):not([type="hidden"]):not([type="file"]):not([type="range"]):not([type="button"]):not([type="submit"]),
-    main select, main textarea {
-        @apply rounded-lg border-slate-300 text-sm px-3 py-2.5 focus:border-blue-500 focus:ring-blue-500;
-    }
-    main input[type="file"] { @apply text-sm; }
 }

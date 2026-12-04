@@ -1,9 +1,9 @@
 <x-app-layout>
     <div class="max-w-xl space-y-6">
-        <h1 class="page-title">Buat Putaran Arisan</h1>
+        <h1 class="text-2xl font-bold">Buat Putaran Arisan</h1>
         <p class="text-sm text-gray-600">{{ $periode->nama }}</p>
 
-        <form method="POST" action="{{ route('arisan.store') }}" class="form-card">
+        <form method="POST" action="{{ route('arisan.store') }}" class="space-y-4 rounded-lg bg-white p-6 shadow-sm">
             @csrf
 
             <div>
@@ -25,7 +25,7 @@
             </div>
 
             <div class="flex gap-3">
-                <button type="submit" class="px-4 py-2 rounded bg-blue-600 text-white">Simpan putaran</button>
+                <button type="submit" class="px-4 py-2 rounded bg-indigo-600 text-white">Simpan putaran</button>
                 <a href="{{ route('arisan.index') }}" class="px-4 py-2 rounded border">Batal</a>
             </div>
         </form>

@@ -10,7 +10,7 @@
                     Portal Warga / Dashboard
                 </p>
 
-                <h1 class="page-title">
+                <h1 class="text-2xl font-bold text-slate-800 mt-1">
                     Dashboard Warga
                 </h1>
 
@@ -36,7 +36,7 @@
                         Total Tagihan Iuran
                     </p>
 
-                    <h2 class="text-4xl font-bold text-white mt-3">
+                    <h2 class="text-4xl font-bold mt-3">
                         Rp0
                     </h2>
 

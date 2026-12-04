@@ -1,9 +1,9 @@
 <x-app-layout>
     <div class="max-w-xl space-y-6">
-        <h1 class="page-title">Bayar Iuran Online</h1>
+        <h1 class="text-2xl font-bold mb-1">Bayar Iuran Online</h1>
         <p class="text-sm text-gray-500 mb-4">Mode: {{ config('payment.driver') }} (tanpa uang sungguhan).</p>
 
-        <form method="POST" action="{{ route('pembayaran.online.store') }}" class="form-card">
+        <form method="POST" action="{{ route('pembayaran.online.store') }}" class="space-y-4">
             @csrf
 
             <div>
@@ -36,7 +36,7 @@
                 @error('metode') <p class="text-sm text-red-600">{{ $message }}</p> @enderror
             </div>
 
-            <button type="submit" class="px-4 py-2 rounded bg-blue-600 text-white">Lanjut bayar</button>
+            <button type="submit" class="px-4 py-2 rounded bg-indigo-600 text-white">Lanjut bayar</button>
         </form>
     </div>
 </x-app-layout>

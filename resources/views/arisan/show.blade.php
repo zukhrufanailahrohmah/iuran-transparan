@@ -1,7 +1,7 @@
 <x-app-layout>
     <div class="space-y-6">
         <div class="flex flex-wrap items-center justify-between gap-3">
-            <h1 class="page-title">Putaran Arisan #{{ $round->nomor }}</h1>
+            <h1 class="text-2xl font-bold">Putaran Arisan #{{ $round->nomor }}</h1>
             <a href="{{ $bendahara ? route('arisan.index') : route('arisan.saya') }}" class="px-4 py-2 rounded border">Kembali</a>
         </div>
 
@@ -15,7 +15,7 @@
         @endif
 
         {{-- Ringkasan putaran --}}
-        <dl class="grid grid-cols-3 gap-y-2 text-sm content-card">
+        <dl class="grid grid-cols-3 gap-y-2 text-sm rounded-lg bg-white p-4 shadow-sm">
             <dt class="text-gray-500">Periode</dt>
             <dd class="col-span-2">{{ $round->period->nama }}</dd>
 
@@ -55,8 +55,8 @@
                 @@keyframes roda-muncul { 0% { transform: scale(.85); opacity: 0; } 100% { transform: scale(1); opacity: 1; } }
             </style>
 
-            <div class="content-card">
-                <h2 class="section-title mb-1">Undian pemenang</h2>
+            <div class="rounded-lg bg-white p-4 shadow-sm">
+                <h2 class="font-medium mb-1">Undian pemenang</h2>
                 <p class="text-sm text-gray-600 mb-4">
                     Yang ikut diundi: peserta yang sudah setor lunas dan belum pernah menang di periode ini.
                     Saat ini ada <strong>{{ $kandidat->count() }}</strong> peserta yang memenuhi syarat.
@@ -264,9 +264,9 @@
 
             {{-- Aksi bendahara: catat setoran tunai --}}
             @if ($bendahara)
-                <form method="POST" action="{{ route('arisan.setoran.tunai', $round) }}" class="content-card space-y-5">
+                <form method="POST" action="{{ route('arisan.setoran.tunai', $round) }}" class="rounded-lg bg-white p-4 shadow-sm space-y-3">
                     @csrf
-                    <h2 class="section-title">Catat setoran tunai</h2>
+                    <h2 class="font-medium">Catat setoran tunai</h2>
                     <div>
                         <label for="resident_id" class="block text-sm font-medium">Peserta</label>
                         <select id="resident_id" name="resident_id" class="w-full rounded border-gray-300">
@@ -277,7 +277,7 @@
                         </select>
                         @error('resident_id') <p class="text-sm text-red-600">{{ $message }}</p> @enderror
                     </div>
-                    <button type="submit" class="px-4 py-2 rounded bg-blue-600 text-white">Catat lunas</button>
+                    <button type="submit" class="px-4 py-2 rounded bg-indigo-600 text-white">Catat lunas</button>
                 </form>
             @endif
         @elseif ($round->pemenang)
@@ -289,8 +289,8 @@
         @endif
 
         {{-- Daftar setoran --}}
-        <div class="content-card overflow-x-auto">
-            <h2 class="section-title mb-3">Daftar setoran</h2>
+        <div class="rounded-lg bg-white p-4 shadow-sm overflow-x-auto">
+            <h2 class="font-medium mb-3">Daftar setoran</h2>
             <table class="w-full text-sm text-left">
                 <thead class="border-b">
                     <tr>
@@ -346,8 +346,8 @@
 
         {{-- Siapa yang sudah dan belum setor --}}
         <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-            <div class="content-card">
-                <h2 class="section-title mb-2">Sudah setor ({{ $sudahSetor->count() }})</h2>
+            <div class="rounded-lg bg-white p-4 shadow-sm">
+                <h2 class="font-medium mb-2">Sudah setor ({{ $sudahSetor->count() }})</h2>
                 <ul class="text-sm space-y-1">
                     @forelse ($sudahSetor as $p)
                         <li>{{ $p->nama }}</li>
@@ -356,8 +356,8 @@
                     @endforelse
                 </ul>
             </div>
-            <div class="content-card">
-                <h2 class="section-title mb-2">Belum setor ({{ $belumSetor->count() }})</h2>
+            <div class="rounded-lg bg-white p-4 shadow-sm">
+                <h2 class="font-medium mb-2">Belum setor ({{ $belumSetor->count() }})</h2>
                 <ul class="text-sm space-y-1">
                     @forelse ($belumSetor as $p)
                         <li>{{ $p->nama }}</li>

@@ -1,6 +1,6 @@
 <x-app-layout>
     <div class="max-w-xl space-y-6">
-        <h1 class="page-title">Pembayaran Online</h1>
+        <h1 class="text-2xl font-bold mb-4">Pembayaran Online</h1>
 
         @if (session('success'))
             <div class="mb-4 p-3 rounded bg-green-100 text-green-800">{{ session('success') }}</div>
@@ -51,7 +51,7 @@
                 @if ($error)
                     <div class="mt-6 p-3 rounded bg-red-100 text-red-800">{{ $error }}</div>
                 @elseif ($snapToken)
-                    <button type="button" id="bayar-midtrans" class="mt-6 px-4 py-2 rounded bg-blue-600 text-white">Bayar sekarang</button>
+                    <button type="button" id="bayar-midtrans" class="mt-6 px-4 py-2 rounded bg-indigo-600 text-white">Bayar sekarang</button>
                     <script src="{{ $snapJs }}" data-client-key="{{ $clientKey }}"></script>
                     <script>
                         document.getElementById('bayar-midtrans').addEventListener('click', function () {
