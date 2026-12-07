@@ -1,9 +1,9 @@
 <x-app-layout>
-    <div class="max-w-xl mx-auto p-6">
-        <h1 class="text-xl font-semibold mb-4">Bayar Iuran (Transfer Manual)</h1>
+    <div class="max-w-xl mx-auto">
+        <h1 class="text-2xl font-bold tracking-tight text-slate-800 mb-4">Bayar Iuran (Transfer Manual)</h1>
 
         @if (session('success'))
-            <div class="mb-4 p-3 rounded bg-green-100 text-green-800">{{ session('success') }}</div>
+            <div class="mb-4 p-3 rounded-xl border border-emerald-200 bg-emerald-50 text-sm text-emerald-800">{{ session('success') }}</div>
         @endif
 
         <form method="POST" action="{{ route('pembayaran.store-transfer') }}" enctype="multipart/form-data" class="space-y-4">
@@ -11,7 +11,7 @@
 
             <div>
                 <label for="contribution_type_id" class="block text-sm font-medium">Jenis iuran</label>
-                <select id="contribution_type_id" name="contribution_type_id" class="w-full rounded border-gray-300">
+                <select id="contribution_type_id" name="contribution_type_id" class="w-full rounded-lg border-slate-300 focus:border-blue-500 focus:ring-blue-500">
                     <option value="">Pilih iuran</option>
                     @foreach ($jenisIuran as $j)
                         <option value="{{ $j->id }}" @selected(old('contribution_type_id') == $j->id)>{{ $j->nama }}</option>
@@ -22,13 +22,13 @@
 
             <div>
                 <label for="periode" class="block text-sm font-medium">Periode</label>
-                <input id="periode" type="month" name="periode" value="{{ old('periode') }}" class="w-full rounded border-gray-300">
+                <input id="periode" type="month" name="periode" value="{{ old('periode') }}" class="w-full rounded-lg border-slate-300 focus:border-blue-500 focus:ring-blue-500">
                 @error('periode') <p class="text-sm text-red-600">{{ $message }}</p> @enderror
             </div>
 
             <div>
                 <label for="jumlah" class="block text-sm font-medium">Jumlah (Rp)</label>
-                <input id="jumlah" type="number" name="jumlah" value="{{ old('jumlah') }}" class="w-full rounded border-gray-300">
+                <input id="jumlah" type="number" name="jumlah" value="{{ old('jumlah') }}" class="w-full rounded-lg border-slate-300 focus:border-blue-500 focus:ring-blue-500">
                 @error('jumlah') <p class="text-sm text-red-600">{{ $message }}</p> @enderror
             </div>
 
@@ -38,7 +38,7 @@
                 @error('bukti_transfer') <p class="text-sm text-red-600">{{ $message }}</p> @enderror
             </div>
 
-            <button type="submit" class="px-4 py-2 rounded bg-indigo-600 text-white">Kirim Bukti</button>
+            <button type="submit" class="px-4 py-2 rounded-lg bg-blue-600 text-sm font-semibold text-white shadow-sm hover:bg-blue-700">Kirim Bukti</button>
         </form>
     </div>
 </x-app-layout>
