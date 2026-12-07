@@ -1,4 +1,3 @@
-
 <x-guest-layout>
     <div class="min-h-screen relative overflow-hidden bg-sky-100">
 
@@ -216,6 +215,12 @@
                         </button>
 
                     </form>
+
+                    <!-- LINK DAFTAR -->
+                    <p class="mt-5 text-center text-sm text-slate-600">
+                        Belum punya akun?
+                        <a href="{{ route('register') }}" class="font-bold text-blue-700 hover:text-blue-900 hover:underline">Daftar di sini</a>
+                    </p>
 
                     <!-- FOOTER LOGIN -->
                     <div class="mt-7 pt-5 border-t border-blue-100 text-center">
