@@ -11,9 +11,9 @@
         </div>
 
         <div class="flex flex-wrap gap-4 text-sm">
-            <a href="{{ route('tunggakan.index') }}" class="text-indigo-600 underline">Tunggakan</a>
-            <a href="{{ route('riwayat.index') }}" class="text-indigo-600 underline">Riwayat transaksi</a>
-            <a href="{{ route('laporan.bulanan') }}" class="text-indigo-600 underline">Laporan bulanan</a>
+            <a href="{{ route('tunggakan.index') }}" class="font-medium text-blue-600 hover:text-blue-800 hover:underline">Tunggakan</a>
+            <a href="{{ route('riwayat.index') }}" class="font-medium text-blue-600 hover:text-blue-800 hover:underline">Riwayat transaksi</a>
+            <a href="{{ route('laporan.bulanan') }}" class="font-medium text-blue-600 hover:text-blue-800 hover:underline">Laporan bulanan</a>
         </div>
 
         <x-flash-sukses />
@@ -43,7 +43,7 @@
             </div>
             <div>
                 <x-input-label for="kategori" value="Kategori" />
-                <select id="kategori" name="kategori" class="mt-1 block w-full border-gray-300 focus:border-indigo-500 focus:ring-indigo-500 rounded-md shadow-sm">
+                <select id="kategori" name="kategori" class="mt-1 block w-full border-gray-300 focus:border-blue-500 focus:ring-blue-500 rounded-md shadow-sm">
                     <option value="">Semua</option>
                     @foreach (\App\Models\Expense::KATEGORI as $k)
                         <option value="{{ $k }}" @selected(request('kategori') === $k)>{{ $k }}</option>
@@ -52,7 +52,7 @@
             </div>
             <div>
                 <x-input-label for="status" value="Status" />
-                <select id="status" name="status" class="mt-1 block w-full border-gray-300 focus:border-indigo-500 focus:ring-indigo-500 rounded-md shadow-sm">
+                <select id="status" name="status" class="mt-1 block w-full border-gray-300 focus:border-blue-500 focus:ring-blue-500 rounded-md shadow-sm">
                     <option value="">Semua</option>
                     <option value="aktif" @selected(request('status') === 'aktif')>Aktif</option>
                     <option value="dibatalkan" @selected(request('status') === 'dibatalkan')>Dibatalkan</option>
@@ -90,9 +90,9 @@
                             <td class="py-3 px-4 text-right whitespace-nowrap {{ $e->isDibatalkan() ? 'line-through' : '' }}">{{ $e->jumlah_rupiah }}</td>
                             <td class="py-3 px-4">@include('pengeluaran._status', ['expense' => $e])</td>
                             <td class="py-3 px-4 whitespace-nowrap">
-                                <a href="{{ route('pengeluaran.show', $e) }}" class="text-indigo-600 underline">Detail</a>
+                                <a href="{{ route('pengeluaran.show', $e) }}" class="font-medium text-blue-600 hover:text-blue-800 hover:underline">Detail</a>
                                 @if ($e->isAktif())
-                                    <a href="{{ route('pengeluaran.edit', $e) }}" class="ml-3 text-indigo-600 underline">Ubah</a>
+                                    <a href="{{ route('pengeluaran.edit', $e) }}" class="ml-3 font-medium text-blue-600 hover:text-blue-800 hover:underline">Ubah</a>
                                 @endif
                             </td>
                         </tr>

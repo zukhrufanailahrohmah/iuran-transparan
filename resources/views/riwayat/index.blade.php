@@ -25,7 +25,7 @@
             </div>
             <div>
                 <x-input-label for="tipe" value="Jenis transaksi" />
-                <select id="tipe" name="tipe" class="mt-1 block w-full border-gray-300 focus:border-indigo-500 focus:ring-indigo-500 rounded-md shadow-sm">
+                <select id="tipe" name="tipe" class="mt-1 block w-full border-gray-300 focus:border-blue-500 focus:ring-blue-500 rounded-md shadow-sm">
                     <option value="">Semua</option>
                     <option value="masuk" @selected(request('tipe') === 'masuk')>Uang masuk</option>
                     <option value="keluar" @selected(request('tipe') === 'keluar')>Uang keluar</option>

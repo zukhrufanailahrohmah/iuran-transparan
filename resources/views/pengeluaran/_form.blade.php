@@ -10,7 +10,7 @@
 
 <div>
     <x-input-label for="kategori" value="Kategori" />
-    <select id="kategori" name="kategori" class="mt-1 block w-full border-gray-300 focus:border-indigo-500 focus:ring-indigo-500 rounded-md shadow-sm">
+    <select id="kategori" name="kategori" class="mt-1 block w-full border-gray-300 focus:border-blue-500 focus:ring-blue-500 rounded-md shadow-sm">
         <option value="">Pilih kategori</option>
         @foreach (\App\Models\Expense::KATEGORI as $k)
             <option value="{{ $k }}" @selected(old('kategori', $e?->kategori) === $k)>{{ $k }}</option>
@@ -39,7 +39,7 @@
     @if ($e?->nota)
         <p class="mt-1 text-xs text-gray-500">
             Nota saat ini:
-            <a href="{{ asset('storage/'.$e->nota) }}" target="_blank" class="text-indigo-600 underline">lihat nota</a>.
+            <a href="{{ asset('storage/'.$e->nota) }}" target="_blank" class="font-medium text-blue-600 hover:text-blue-800 hover:underline">lihat nota</a>.
             Kosongkan jika tidak ingin menggantinya.
         </p>
     @endif

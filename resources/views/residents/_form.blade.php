@@ -2,7 +2,7 @@
 {{-- Form bersama untuk tambah dan ubah warga. Variabel: $resident (null saat tambah), $users --}}
 @php
     $resident = $resident ?? null;
-    $kelasSelect = 'mt-1 block w-full border-gray-300 focus:border-indigo-500 focus:ring-indigo-500 rounded-md shadow-sm';
+    $kelasSelect = 'mt-1 block w-full border-gray-300 focus:border-blue-500 focus:ring-blue-500 rounded-md shadow-sm';
 @endphp
 
 <div class="space-y-6">
@@ -54,7 +54,7 @@
                 type="checkbox"
                 name="ikut_arisan"
                 value="1"
-                class="mt-1 rounded border-gray-300 text-indigo-600 shadow-sm focus:ring-indigo-500"
+                class="mt-1 rounded-lg border-slate-300 focus:border-blue-500 focus:ring-blue-500 text-blue-600 shadow-sm focus:ring-blue-500"
                 @checked((bool) old('ikut_arisan', $resident?->ikut_arisan ?? false))
             >
 

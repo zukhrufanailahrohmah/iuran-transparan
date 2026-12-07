@@ -213,7 +213,7 @@
                 <a href="{{ route('iuran.index') }}"
                    class="block border border-slate-200 rounded-xl p-5 hover:border-blue-400 hover:bg-blue-50 transition">
 
-                    <div class="bg-indigo-100 text-indigo-700 rounded-xl w-11 h-11 flex items-center justify-center mb-4 text-xl">
+                    <div class="bg-blue-100 text-blue-700 rounded-xl w-11 h-11 flex items-center justify-center mb-4 text-xl">
                         ▤
                     </div>
 

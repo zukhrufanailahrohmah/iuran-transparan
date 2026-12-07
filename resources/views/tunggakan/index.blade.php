@@ -26,7 +26,7 @@
             </div>
             <div>
                 <x-input-label for="jenis" value="Jenis iuran" />
-                <select id="jenis" name="jenis" class="mt-1 block w-full border-gray-300 focus:border-indigo-500 focus:ring-indigo-500 rounded-md shadow-sm">
+                <select id="jenis" name="jenis" class="mt-1 block w-full border-gray-300 focus:border-blue-500 focus:ring-blue-500 rounded-md shadow-sm">
                     <option value="">Semua jenis iuran</option>
                     @foreach ($jenisList as $j)
                         <option value="{{ $j->id }}" @selected($jenisId === $j->id)>{{ $j->nama }}</option>

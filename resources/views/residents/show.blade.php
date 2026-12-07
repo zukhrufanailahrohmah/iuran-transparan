@@ -12,7 +12,7 @@
                 </a>
 
                 <a href="{{ route('residents.edit', $resident) }}"
-                    class="rounded-md bg-indigo-600 px-4 py-2 text-sm text-white hover:bg-indigo-700">
+                    class="rounded-md bg-blue-600 px-4 py-2 text-sm text-white hover:bg-blue-700">
                     Ubah Warga
                 </a>
             </div>
@@ -20,7 +20,7 @@
     </x-slot>
 
     <div class="py-6">
-        <div class="max-w-7xl mx-auto sm:px-6 lg:px-8">
+        <div class="max-w-7xl mx-auto">
 
             {{-- Informasi Warga --}}
             <div class="mb-6 overflow-hidden bg-white shadow-sm sm:rounded-lg">

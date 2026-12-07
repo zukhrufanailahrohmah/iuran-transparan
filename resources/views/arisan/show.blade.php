@@ -1,21 +1,21 @@
 <x-app-layout>
-    <div class="max-w-5xl mx-auto p-6 space-y-6">
+    <div class="max-w-5xl mx-auto space-y-6">
         <div class="flex flex-wrap items-center justify-between gap-3">
-            <h1 class="text-xl font-semibold">Putaran Arisan #{{ $round->nomor }}</h1>
-            <a href="{{ $bendahara ? route('arisan.index') : route('arisan.saya') }}" class="px-4 py-2 rounded border">Kembali</a>
+            <h1 class="text-2xl font-bold tracking-tight text-slate-800">Putaran Arisan #{{ $round->nomor }}</h1>
+            <a href="{{ $bendahara ? route('arisan.index') : route('arisan.saya') }}" class="px-4 py-2 rounded-lg border border-slate-300 bg-white text-sm font-semibold text-slate-700 hover:bg-slate-50">Kembali</a>
         </div>
 
         @include('arisan._tabs')
 
         @if (session('success'))
-            <div class="p-3 rounded bg-green-100 text-green-800">{{ session('success') }}</div>
+            <div class="p-3 rounded-xl border border-emerald-200 bg-emerald-50 text-sm text-emerald-800">{{ session('success') }}</div>
         @endif
         @if (session('error'))
-            <div class="p-3 rounded bg-red-100 text-red-800">{{ session('error') }}</div>
+            <div class="p-3 rounded-xl border border-red-200 bg-red-50 text-sm text-red-800">{{ session('error') }}</div>
         @endif
 
         {{-- Ringkasan putaran --}}
-        <dl class="grid grid-cols-3 gap-y-2 text-sm rounded-lg bg-white p-4 shadow-sm">
+        <dl class="grid grid-cols-3 gap-y-2 text-sm rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
             <dt class="text-gray-500">Periode</dt>
             <dd class="col-span-2">{{ $round->period->nama }}</dd>
 
@@ -55,7 +55,7 @@
                 @@keyframes roda-muncul { 0% { transform: scale(.85); opacity: 0; } 100% { transform: scale(1); opacity: 1; } }
             </style>
 
-            <div class="rounded-lg bg-white p-4 shadow-sm">
+            <div class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
                 <h2 class="font-medium mb-1">Undian pemenang</h2>
                 <p class="text-sm text-gray-600 mb-4">
                     Yang ikut diundi: peserta yang sudah setor lunas dan belum pernah menang di periode ini.
@@ -86,14 +86,14 @@
                             <div id="hasil-undian" class="hidden w-full rounded-lg bg-green-50 border border-green-300 p-4 text-center" style="animation: roda-muncul .5s ease-out;">
                                 <p class="text-sm text-green-700">Pemenang putaran #{{ $round->nomor }}</p>
                                 <p id="nama-pemenang" class="text-2xl font-bold text-green-800"></p>
-                                <a href="{{ route('arisan.show', $round) }}" class="mt-3 inline-block px-4 py-2 rounded bg-green-600 text-white text-sm">Lihat hasil lengkap</a>
+                                <a href="{{ route('arisan.show', $round) }}" class="mt-3 inline-block px-4 py-2 rounded-lg bg-emerald-600 text-sm font-semibold text-white shadow-sm hover:bg-emerald-700 text-sm">Lihat hasil lengkap</a>
                             </div>
                         </div>
 
                         <noscript>
                             <form method="POST" action="{{ route('arisan.undi', $round) }}" class="mt-3">
                                 @csrf
-                                <button type="submit" class="px-4 py-2 rounded bg-green-600 text-white">Undi pemenang</button>
+                                <button type="submit" class="px-4 py-2 rounded-lg bg-emerald-600 text-sm font-semibold text-white shadow-sm hover:bg-emerald-700">Undi pemenang</button>
                             </form>
                         </noscript>
 
@@ -264,12 +264,12 @@
 
             {{-- Aksi bendahara: catat setoran tunai --}}
             @if ($bendahara)
-                <form method="POST" action="{{ route('arisan.setoran.tunai', $round) }}" class="rounded-lg bg-white p-4 shadow-sm space-y-3">
+                <form method="POST" action="{{ route('arisan.setoran.tunai', $round) }}" class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm space-y-3">
                     @csrf
                     <h2 class="font-medium">Catat setoran tunai</h2>
                     <div>
                         <label for="resident_id" class="block text-sm font-medium">Peserta</label>
-                        <select id="resident_id" name="resident_id" class="w-full rounded border-gray-300">
+                        <select id="resident_id" name="resident_id" class="w-full rounded-lg border-slate-300 focus:border-blue-500 focus:ring-blue-500">
                             <option value="">Pilih peserta</option>
                             @foreach ($belumSetor as $peserta)
                                 <option value="{{ $peserta->id }}" @selected(old('resident_id') == $peserta->id)>{{ $peserta->nama }}</option>
@@ -277,7 +277,7 @@
                         </select>
                         @error('resident_id') <p class="text-sm text-red-600">{{ $message }}</p> @enderror
                     </div>
-                    <button type="submit" class="px-4 py-2 rounded bg-indigo-600 text-white">Catat lunas</button>
+                    <button type="submit" class="px-4 py-2 rounded-lg bg-blue-600 text-sm font-semibold text-white shadow-sm hover:bg-blue-700">Catat lunas</button>
                 </form>
             @endif
         @elseif ($round->pemenang)
@@ -289,10 +289,10 @@
         @endif
 
         {{-- Daftar setoran --}}
-        <div class="rounded-lg bg-white p-4 shadow-sm overflow-x-auto">
+        <div class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm overflow-x-auto">
             <h2 class="font-medium mb-3">Daftar setoran</h2>
             <table class="w-full text-sm text-left">
-                <thead class="border-b">
+                <thead class="border-b border-slate-200 text-xs uppercase tracking-wider text-slate-500">
                     <tr>
                         <th class="py-2 pr-4">Peserta</th>
                         <th class="py-2 pr-4">Jumlah</th>
@@ -314,7 +314,7 @@
                             @if ($bendahara)
                                 <td class="py-2 pr-4">
                                     @if ($s->bukti_transfer)
-                                        <a href="{{ asset('storage/'.$s->bukti_transfer) }}" target="_blank" class="text-indigo-600 underline">Lihat</a>
+                                        <a href="{{ asset('storage/'.$s->bukti_transfer) }}" target="_blank" class="font-medium text-blue-600 hover:text-blue-800 hover:underline">Lihat</a>
                                     @else
                                         -
                                     @endif
@@ -323,12 +323,12 @@
                                     @if ($s->status === 'menunggu_verifikasi' && $round->isBerjalan())
                                         <form method="POST" action="{{ route('arisan.setoran.setujui', $s) }}" class="inline">
                                             @csrf
-                                            <button type="submit" class="px-3 py-1 rounded bg-green-600 text-white text-xs">Setujui</button>
+                                            <button type="submit" class="px-3 py-1 rounded-lg bg-emerald-600 font-semibold text-white text-xs hover:bg-emerald-700">Setujui</button>
                                         </form>
                                         <form method="POST" action="{{ route('arisan.setoran.tolak', $s) }}" class="mt-2 space-y-1">
                                             @csrf
-                                            <input type="text" name="catatan_verifikasi" placeholder="Alasan penolakan" class="w-full rounded border-gray-300 text-xs">
-                                            <button type="submit" class="px-3 py-1 rounded bg-red-600 text-white text-xs">Tolak</button>
+                                            <input type="text" name="catatan_verifikasi" placeholder="Alasan penolakan" class="w-full rounded-lg border-slate-300 focus:border-blue-500 focus:ring-blue-500 text-xs">
+                                            <button type="submit" class="px-3 py-1 rounded-lg bg-red-600 font-semibold text-white text-xs hover:bg-red-700">Tolak</button>
                                         </form>
                                     @endif
                                 </td>
@@ -346,7 +346,7 @@
 
         {{-- Siapa yang sudah dan belum setor --}}
         <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-            <div class="rounded-lg bg-white p-4 shadow-sm">
+            <div class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
                 <h2 class="font-medium mb-2">Sudah setor ({{ $sudahSetor->count() }})</h2>
                 <ul class="text-sm space-y-1">
                     @forelse ($sudahSetor as $p)
@@ -356,7 +356,7 @@
                     @endforelse
                 </ul>
             </div>
-            <div class="rounded-lg bg-white p-4 shadow-sm">
+            <div class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
                 <h2 class="font-medium mb-2">Belum setor ({{ $belumSetor->count() }})</h2>
                 <ul class="text-sm space-y-1">
                     @forelse ($belumSetor as $p)

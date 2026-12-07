@@ -33,7 +33,16 @@ Route::middleware(['auth'])->group(function () {
     // Halaman Warga
     Route::middleware('peran:warga')->group(function () {
         Route::get('/warga/dashboard', function () {
-            return view('warga.dashboard');
+            $warga = \App\Models\Resident::where('user_id', auth()->id())->first();
+
+            $hitung = fn (string $status) => $warga
+                ? \App\Models\Payment::where('resident_id', $warga->id)->where('status', $status)->count()
+                : 0;
+
+            return view('warga.dashboard', [
+                'jumlahLunas'    => $hitung('lunas'),
+                'jumlahMenunggu' => $hitung('menunggu_verifikasi'),
+            ]);
         })->name('warga.dashboard');
     });
 
@@ -55,3 +64,4 @@ require __DIR__.'/warga_iuran.php';
 require __DIR__.'/ani.php';
 require __DIR__.'/nabila.php';
 require __DIR__.'/aghni.php';
+require __DIR__.'/jadwal_tunai.php';

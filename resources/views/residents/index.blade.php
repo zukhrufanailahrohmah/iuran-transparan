@@ -8,8 +8,8 @@
         </div>
     </x-slot>
 
-    <div class="py-12">
-        <div class="max-w-7xl mx-auto sm:px-6 lg:px-8">
+    <div>
+        <div class="max-w-7xl mx-auto">
             <x-flash-sukses />
 
             <div class="bg-white overflow-hidden shadow-sm sm:rounded-lg p-6 text-gray-900">
@@ -29,7 +29,7 @@
                     <div>
                         <x-input-label for="status" value="Status" />
                         <select id="status" name="status"
-                            class="mt-1 block w-full border-gray-300 focus:border-indigo-500 focus:ring-indigo-500 rounded-md shadow-sm">
+                            class="mt-1 block w-full border-gray-300 focus:border-blue-500 focus:ring-blue-500 rounded-md shadow-sm">
                             <option value="">Semua</option>
                             <option value="aktif" @selected(request('status') === 'aktif')>Aktif</option>
                             <option value="nonaktif" @selected(request('status') === 'nonaktif')>Nonaktif</option>
@@ -111,7 +111,7 @@
 
                                             {{-- Ubah data warga --}}
                                             <a href="{{ route('residents.edit', $resident) }}"
-                                                class="font-medium text-indigo-600 hover:text-indigo-800">
+                                                class="font-medium text-blue-600 hover:text-blue-800">
                                                 Ubah
                                             </a>
 

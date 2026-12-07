@@ -3,7 +3,7 @@
         <div>
             <h1 class="text-2xl font-bold text-slate-800">Kas RT: Pengeluaran</h1>
             <p class="text-sm text-slate-500 mt-1">Daftar pengeluaran RT beserta nota, terbuka untuk semua warga.</p>
-            <a href="{{ route('laporan.bulanan') }}" class="inline-block mt-2 text-sm text-indigo-600 underline">Lihat laporan bulanan</a>
+            <a href="{{ route('laporan.bulanan') }}" class="inline-block mt-2 text-sm font-medium text-blue-600 hover:text-blue-800 hover:underline">Lihat laporan bulanan</a>
         </div>
 
         @if ($errors->any())
@@ -24,7 +24,7 @@
             </div>
             <div>
                 <x-input-label for="kategori" value="Kategori" />
-                <select id="kategori" name="kategori" class="mt-1 block w-full border-gray-300 focus:border-indigo-500 focus:ring-indigo-500 rounded-md shadow-sm">
+                <select id="kategori" name="kategori" class="mt-1 block w-full border-gray-300 focus:border-blue-500 focus:ring-blue-500 rounded-md shadow-sm">
                     <option value="">Semua</option>
                     @foreach (\App\Models\Expense::KATEGORI as $k)
                         <option value="{{ $k }}" @selected(request('kategori') === $k)>{{ $k }}</option>
@@ -63,12 +63,12 @@
                             <td class="py-3 px-4 text-right whitespace-nowrap">{{ $e->jumlah_rupiah }}</td>
                             <td class="py-3 px-4">
                                 @if ($e->nota)
-                                    <a href="{{ asset('storage/'.$e->nota) }}" target="_blank" class="text-indigo-600 underline">Lihat</a>
+                                    <a href="{{ asset('storage/'.$e->nota) }}" target="_blank" class="font-medium text-blue-600 hover:text-blue-800 hover:underline">Lihat</a>
                                 @else
                                     -
                                 @endif
                             </td>
-                            <td class="py-3 px-4"><a href="{{ route('pengeluaran.show', $e) }}" class="text-indigo-600 underline">Detail</a></td>
+                            <td class="py-3 px-4"><a href="{{ route('pengeluaran.show', $e) }}" class="font-medium text-blue-600 hover:text-blue-800 hover:underline">Detail</a></td>
                         </tr>
                     @empty
                         <tr>

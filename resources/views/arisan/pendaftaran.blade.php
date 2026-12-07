@@ -1,14 +1,14 @@
 <x-app-layout>
-    <div class="max-w-5xl mx-auto p-6 space-y-6">
-        <h1 class="text-xl font-semibold">Pendaftaran Peserta Arisan</h1>
+    <div class="max-w-5xl mx-auto space-y-6">
+        <h1 class="text-2xl font-bold tracking-tight text-slate-800">Pendaftaran Peserta Arisan</h1>
 
         @include('arisan._tabs')
 
         @if (session('success'))
-            <div class="p-3 rounded bg-green-100 text-green-800">{{ session('success') }}</div>
+            <div class="p-3 rounded-xl border border-emerald-200 bg-emerald-50 text-sm text-emerald-800">{{ session('success') }}</div>
         @endif
         @if (session('error'))
-            <div class="p-3 rounded bg-red-100 text-red-800">{{ session('error') }}</div>
+            <div class="p-3 rounded-xl border border-red-200 bg-red-50 text-sm text-red-800">{{ session('error') }}</div>
         @endif
 
         @if (! $periode)
@@ -22,10 +22,10 @@
             </p>
 
             {{-- Menunggu verifikasi --}}
-            <div class="rounded-lg bg-white p-4 shadow-sm overflow-x-auto">
+            <div class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm overflow-x-auto">
                 <h2 class="font-medium mb-3">Menunggu verifikasi ({{ $menunggu->count() }})</h2>
                 <table class="w-full text-sm text-left">
-                    <thead class="border-b">
+                    <thead class="border-b border-slate-200 text-xs uppercase tracking-wider text-slate-500">
                         <tr>
                             <th class="py-2 pr-4">Warga</th>
                             <th class="py-2 pr-4">Alamat</th>
@@ -44,12 +44,12 @@
                                 <td class="py-2">
                                     <form method="POST" action="{{ route('arisan.pendaftaran.setujui', $d) }}" class="inline">
                                         @csrf
-                                        <button type="submit" class="px-3 py-1 rounded bg-green-600 text-white text-xs">Setujui</button>
+                                        <button type="submit" class="px-3 py-1 rounded-lg bg-emerald-600 font-semibold text-white text-xs hover:bg-emerald-700">Setujui</button>
                                     </form>
                                     <form method="POST" action="{{ route('arisan.pendaftaran.tolak', $d) }}" class="mt-2 space-y-1">
                                         @csrf
-                                        <input type="text" name="catatan_verifikasi" placeholder="Alasan penolakan" class="w-full rounded border-gray-300 text-xs">
-                                        <button type="submit" class="px-3 py-1 rounded bg-red-600 text-white text-xs">Tolak</button>
+                                        <input type="text" name="catatan_verifikasi" placeholder="Alasan penolakan" class="w-full rounded-lg border-slate-300 focus:border-blue-500 focus:ring-blue-500 text-xs">
+                                        <button type="submit" class="px-3 py-1 rounded-lg bg-red-600 font-semibold text-white text-xs hover:bg-red-700">Tolak</button>
                                     </form>
                                 </td>
                             </tr>
@@ -63,7 +63,7 @@
 
             <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
                 {{-- Peserta terdaftar --}}
-                <div class="rounded-lg bg-white p-4 shadow-sm">
+                <div class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
                     <h2 class="font-medium mb-2">Peserta terdaftar ({{ $disetujui->count() }})</h2>
                     <ul class="text-sm space-y-1">
                         @forelse ($disetujui as $d)
@@ -75,7 +75,7 @@
                 </div>
 
                 {{-- Ditolak --}}
-                <div class="rounded-lg bg-white p-4 shadow-sm">
+                <div class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
                     <h2 class="font-medium mb-2">Ditolak ({{ $ditolak->count() }})</h2>
                     <ul class="text-sm space-y-1">
                         @forelse ($ditolak as $d)

@@ -1,7 +1,7 @@
 {{-- Form bersama untuk tambah dan ubah jenis iuran. Variabel: $jenis (null saat tambah) --}}
 @php
     $jenis = $jenis ?? null;
-    $kelasSelect = 'mt-1 block w-full border-gray-300 focus:border-indigo-500 focus:ring-indigo-500 rounded-md shadow-sm';
+    $kelasSelect = 'mt-1 block w-full border-gray-300 focus:border-blue-500 focus:ring-blue-500 rounded-md shadow-sm';
 @endphp
 
 <div class="space-y-6">

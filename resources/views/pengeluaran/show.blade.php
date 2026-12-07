@@ -31,7 +31,7 @@
                 <dt class="text-gray-500">Nota</dt>
                 <dd class="col-span-2">
                     @if ($expense->nota)
-                        <a href="{{ asset('storage/'.$expense->nota) }}" target="_blank" class="text-indigo-600 underline">Lihat nota</a>
+                        <a href="{{ asset('storage/'.$expense->nota) }}" target="_blank" class="font-medium text-blue-600 hover:text-blue-800 hover:underline">Lihat nota</a>
                     @else
                         Tidak ada nota
                     @endif
@@ -65,7 +65,7 @@
                     <div>
                         <x-input-label for="alasan" value="Alasan pembatalan" />
                         <textarea id="alasan" name="alasan" rows="2"
-                                  class="mt-1 block w-full border-gray-300 focus:border-indigo-500 focus:ring-indigo-500 rounded-md shadow-sm"
+                                  class="mt-1 block w-full border-gray-300 focus:border-blue-500 focus:ring-blue-500 rounded-md shadow-sm"
                                   placeholder="Minimal 5 karakter">{{ old('alasan') }}</textarea>
                         <x-input-error :messages="$errors->get('alasan')" class="mt-1" />
                     </div>

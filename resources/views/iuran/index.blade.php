@@ -8,8 +8,8 @@
         </div>
     </x-slot>
 
-    <div class="py-12">
-        <div class="max-w-7xl mx-auto sm:px-6 lg:px-8">
+    <div>
+        <div class="max-w-7xl mx-auto">
             @if (session('sukses'))
     <div class="mb-4 rounded-md bg-green-50 p-4 text-sm text-green-800" role="status">
         {{ session('sukses') }}
@@ -21,7 +21,7 @@
                 <form method="GET" action="{{ route('iuran.index') }}" class="mb-6 flex items-end gap-3">
                     <div>
                         <x-input-label for="status" value="Status" />
-                        <select id="status" name="status" class="mt-1 block w-full border-gray-300 focus:border-indigo-500 focus:ring-indigo-500 rounded-md shadow-sm">
+                        <select id="status" name="status" class="mt-1 block w-full border-gray-300 focus:border-blue-500 focus:ring-blue-500 rounded-md shadow-sm">
                             <option value="">Semua</option>
                             <option value="aktif" @selected(request('status') === 'aktif')>Aktif</option>
                             <option value="nonaktif" @selected(request('status') === 'nonaktif')>Nonaktif</option>
@@ -56,7 +56,7 @@
 </span></td>
                                     <td class="px-4 py-3">
                                         <div class="flex items-center justify-end gap-4">
-                                            <a href="{{ route('iuran.edit', $jenis) }}" class="text-indigo-600 hover:text-indigo-800">Ubah</a>
+                                            <a href="{{ route('iuran.edit', $jenis) }}" class="text-blue-600 hover:text-blue-800">Ubah</a>
 
                                             <form method="POST" action="{{ route('iuran.status', $jenis) }}"
                                                 onsubmit="return confirm({{ Js::from($pesanKonfirmasi) }})">

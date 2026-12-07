@@ -1,14 +1,14 @@
 <x-app-layout>
-    <div class="max-w-4xl mx-auto p-6 space-y-6">
-        <h1 class="text-xl font-semibold">Arisan Saya</h1>
+    <div class="max-w-4xl mx-auto space-y-6">
+        <h1 class="text-2xl font-bold tracking-tight text-slate-800">Arisan Saya</h1>
 
         @include('arisan._tabs')
 
         @if (session('success'))
-            <div class="p-3 rounded bg-green-100 text-green-800">{{ session('success') }}</div>
+            <div class="p-3 rounded-xl border border-emerald-200 bg-emerald-50 text-sm text-emerald-800">{{ session('success') }}</div>
         @endif
         @if (session('error'))
-            <div class="p-3 rounded bg-red-100 text-red-800">{{ session('error') }}</div>
+            <div class="p-3 rounded-xl border border-red-200 bg-red-50 text-sm text-red-800">{{ session('error') }}</div>
         @endif
 
         @if (! $warga)
@@ -17,7 +17,7 @@
             </div>
         @else
             {{-- Status pendaftaran pada periode berjalan --}}
-            <section class="rounded-lg bg-white p-4 shadow-sm space-y-3">
+            <section class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm space-y-3">
                 <div class="flex flex-wrap items-center justify-between gap-2">
                     <h2 class="font-medium">Pendaftaran arisan</h2>
                     @if ($periode)
@@ -53,24 +53,24 @@
                         @csrf
                         <div>
                             <label for="catatan" class="block text-sm font-medium">Catatan untuk bendahara (boleh kosong)</label>
-                            <input id="catatan" type="text" name="catatan" value="{{ old('catatan') }}" maxlength="255" class="w-full rounded border-gray-300">
+                            <input id="catatan" type="text" name="catatan" value="{{ old('catatan') }}" maxlength="255" class="w-full rounded-lg border-slate-300 focus:border-blue-500 focus:ring-blue-500">
                             @error('catatan') <p class="text-sm text-red-600">{{ $message }}</p> @enderror
                         </div>
                         <div>
                             <label class="flex items-start gap-2 text-sm">
-                                <input type="checkbox" name="setuju" value="1" class="mt-1 rounded border-gray-300" @checked(old('setuju'))>
+                                <input type="checkbox" name="setuju" value="1" class="mt-1 rounded-lg border-slate-300 focus:border-blue-500 focus:ring-blue-500" @checked(old('setuju'))>
                                 <span>Saya bersedia mengikuti arisan dan menyetor di setiap putaran sampai periode berakhir.</span>
                             </label>
                             @error('setuju') <p class="text-sm text-red-600">{{ $message }}</p> @enderror
                         </div>
-                        <button type="submit" class="px-4 py-2 rounded bg-indigo-600 text-white">Daftar arisan</button>
+                        <button type="submit" class="px-4 py-2 rounded-lg bg-blue-600 text-sm font-semibold text-white shadow-sm hover:bg-blue-700">Daftar arisan</button>
                     </form>
                 @endif
             </section>
 
             @if ($peserta)
                 @if ($kemenangan->isNotEmpty())
-                    <div class="p-3 rounded bg-green-100 text-green-800">
+                    <div class="p-3 rounded-xl border border-emerald-200 bg-emerald-50 text-sm text-emerald-800">
                         Selamat! Kamu menang di putaran
                         {{ $kemenangan->pluck('nomor')->map(fn ($n) => '#'.$n)->join(', ') }} pada periode ini.
                     </div>
@@ -82,7 +82,7 @@
                         @forelse ($putaranBerjalan as $baris)
                             @php($setoran = $baris['setoran'])
                             @php($round = $baris['round'])
-                            <div class="rounded-lg bg-white p-4 shadow-sm">
+                            <div class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
                                 <div class="flex flex-wrap items-center justify-between gap-2">
                                     <div>
                                         <p class="font-medium">Putaran #{{ $round->nomor }} &middot; {{ $round->tanggal->format('d M Y') }}</p>
@@ -94,7 +94,7 @@
                                         @else
                                             <span class="inline-block px-2 py-1 rounded text-xs bg-gray-100 text-gray-800">Belum setor</span>
                                         @endif
-                                        <a href="{{ route('arisan.show', $round) }}" class="text-indigo-600 underline text-sm">Detail</a>
+                                        <a href="{{ route('arisan.show', $round) }}" class="font-medium text-blue-600 hover:text-blue-800 hover:underline text-sm">Detail</a>
                                     </div>
                                 </div>
 
@@ -109,7 +109,7 @@
                                             @endif
                                         @enderror
                                         <input type="hidden" name="_putaran" value="{{ $round->id }}">
-                                        <button type="submit" class="px-4 py-2 rounded bg-indigo-600 text-white">Kirim bukti setoran</button>
+                                        <button type="submit" class="px-4 py-2 rounded-lg bg-blue-600 text-sm font-semibold text-white shadow-sm hover:bg-blue-700">Kirim bukti setoran</button>
                                     </form>
                                 @endif
                             </div>
@@ -123,9 +123,9 @@
             @if ($riwayatSetoran)
                 <section>
                     <h2 class="font-medium mb-2">Riwayat setoran</h2>
-                    <div class="overflow-x-auto rounded-lg bg-white p-4 shadow-sm">
+                    <div class="overflow-x-auto rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
                         <table class="w-full text-sm text-left">
-                            <thead class="border-b">
+                            <thead class="border-b border-slate-200 text-xs uppercase tracking-wider text-slate-500">
                                 <tr>
                                     <th class="py-2 pr-4">Periode</th>
                                     <th class="py-2 pr-4">Putaran</th>
@@ -143,7 +143,7 @@
                                         <td class="py-2 pr-4">Rp {{ number_format($s->jumlah, 0, ',', '.') }}</td>
                                         <td class="py-2 pr-4">{{ $s->metode === 'tunai' ? 'Tunai' : 'Transfer manual' }}</td>
                                         <td class="py-2 pr-4">@include('arisan._status', ['payment' => $s])</td>
-                                        <td class="py-2"><a href="{{ route('arisan.show', $s->round) }}" class="text-indigo-600 underline">Detail</a></td>
+                                        <td class="py-2"><a href="{{ route('arisan.show', $s->round) }}" class="font-medium text-blue-600 hover:text-blue-800 hover:underline">Detail</a></td>
                                     </tr>
                                 @empty
                                     <tr><td colspan="6" class="py-4 text-gray-500">Belum ada setoran.</td></tr>
